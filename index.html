@@ -155,6 +155,38 @@ footer .fs{color:var(--gold2);font-size:13px;margin-bottom:12px}
  .carbtn.prev{inset-inline-start:-14px}.carbtn.next{inset-inline-end:-14px}
  select.sort{max-width:190px}
 }
+
+/* دُرّة AI Build featured banner */
+.aib-sec{padding:26px 0 4px}
+.aib{position:relative;display:grid;gap:20px;align-items:center;overflow:hidden;border-radius:22px;padding:26px 20px;color:#fff;border:1px solid rgba(230,200,120,.55);background:radial-gradient(700px 300px at 10% 0%,rgba(230,200,120,.22),transparent 60%),radial-gradient(500px 300px at 100% 100%,rgba(40,70,140,.45),transparent 60%),linear-gradient(135deg,#0a1530,#10294E 55%,#0B1F3A);box-shadow:0 18px 44px rgba(8,16,40,.28),inset 0 0 0 1px rgba(255,255,255,.04);transition:.25s}
+.aib:before{content:"";position:absolute;inset:0;opacity:.06;pointer-events:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 80 80'%3E%3Cg fill='none' stroke='%23e6c878' stroke-width='1'%3E%3Cpath d='M40 4l10 10 16-2-2 16 10 10-10 10 2 16-16-2-10 10-10-10-16 2 2-16L6 38l10-10-2-16 16 2z'/%3E%3Ccircle cx='40' cy='38' r='9'/%3E%3C/g%3E%3C/svg%3E")}
+.aib:hover{transform:translateY(-3px);box-shadow:0 24px 54px rgba(8,16,40,.36),0 0 0 1px #e6c878}
+.aib>*{position:relative}
+.aib .aib-badge{display:inline-flex;align-items:center;gap:6px;background:linear-gradient(135deg,#e6c878,#c9a24d 55%,#b08a34);color:#1a1406;font-weight:800;font-size:13px;padding:4px 14px;border-radius:999px;box-shadow:0 4px 14px rgba(201,162,77,.35)}
+.aib h2{font-family:"Amiri","Noto Naskh Arabic",serif;font-size:32px;line-height:1.3;margin:12px 0 4px;font-weight:700;color:#fff}
+.aib h2 span{background:linear-gradient(90deg,#f3e3b0,#e6c878,#c9a24d);-webkit-background-clip:text;background-clip:text;color:transparent;direction:ltr;unicode-bidi:isolate;display:inline-block}
+.aib .aib-tag{color:#e6c878;font-size:19px;font-weight:700;margin:0 0 8px}
+.aib .aib-desc{color:#d9d6cb;font-size:15px;margin:0 0 16px;max-width:640px}
+.aib .aib-cta{display:inline-flex;align-items:center;gap:8px;border-radius:12px;padding:11px 22px;font-weight:800;font-size:16px;background:linear-gradient(135deg,#e6c878,#c9a24d 55%,#b08a34);color:#1a1406;box-shadow:0 6px 18px rgba(201,162,77,.32)}
+.aib .aib-url{display:inline-block;margin-inline-start:12px;color:#bdb9ad;font-size:13px;direction:ltr}
+.aib-mock{justify-self:center;width:100%;max-width:420px;border-radius:14px;border:1px solid rgba(230,200,120,.45);background:rgba(7,15,36,.75);box-shadow:0 16px 36px rgba(0,0,0,.4);overflow:hidden;direction:ltr}
+.aib-mock .bar{display:flex;align-items:center;gap:6px;padding:8px 12px;border-bottom:1px solid rgba(230,200,120,.25);background:rgba(255,255,255,.03)}
+.aib-mock .bar i{width:9px;height:9px;border-radius:50%;background:#e6c878;opacity:.8}
+.aib-mock .bar i:nth-child(2){opacity:.5}.aib-mock .bar i:nth-child(3){opacity:.3}
+.aib-mock .bar span{margin-left:auto;font-size:11px;color:#bdb9ad}
+.aib-mock .cols{display:grid;grid-template-columns:1fr 1.25fr;min-height:150px}
+.aib-mock .chat{padding:12px;border-right:1px solid rgba(230,200,120,.2);display:flex;flex-direction:column;gap:8px;direction:rtl}
+.aib-mock .b{border-radius:10px;padding:6px 9px;font-size:11px;line-height:1.5}
+.aib-mock .b.u{background:rgba(230,200,120,.16);color:#f3e3b0;align-self:flex-start;max-width:92%}
+.aib-mock .b.a{background:rgba(255,255,255,.07);color:#d9d6cb;align-self:flex-end;max-width:92%}
+.aib-mock .pv{padding:12px;display:flex;flex-direction:column;gap:8px}
+.aib-mock .pv .h{height:34px;border-radius:8px;background:linear-gradient(90deg,#c9a24d,#e6c878)}
+.aib-mock .pv .r{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.aib-mock .pv .r i{height:40px;border-radius:7px;background:rgba(255,255,255,.09);border:1px solid rgba(230,200,120,.22)}
+.aib-mock .pv .l{height:7px;border-radius:4px;background:rgba(255,255,255,.14)}
+.aib-mock .pv .l.s{width:60%}
+@media (min-width:820px){.aib{grid-template-columns:1.25fr .75fr;padding:34px 40px}.aib h2{font-size:42px}.aib .aib-tag{font-size:22px}}
+@media (max-width:819px){.aib-mock{max-width:360px}.aib .aib-url{display:block;margin:10px 0 0}}
 </style>
 </head>
 <body id="home">
@@ -204,6 +236,28 @@ footer .fs{color:var(--gold2);font-size:13px;margin-bottom:12px}
  <div class="feat"><i><svg viewBox="0 0 24 24"><path d="M3 7h18v13H3z"/><path d="M9 7V4h6v3"/></svg></i>حلول مهنية وتعليمية</div>
  <div class="feat"><i><svg viewBox="0 0 24 24"><path d="M12 3l1.8 4.7L18.5 9l-4.7 1.8L12 15.5l-1.8-4.7L5.5 9l4.7-1.3z"/><path d="M18 15l.9 2.1L21 18l-2.1.9L18 21l-.9-2.1L15 18l2.1-.9z"/></svg></i>خدمات تصميم حسب الطلب</div>
 </div></div>
+
+
+<section id="aib-feature" class="aib-sec" aria-label="دُرّة AI Build">
+ <div class="wrap">
+  <a class="aib" href="https://build.durrat-sijillat.com" target="_blank" rel="noopener" aria-label="دُرّة AI Build — جرّب المنصة مجاناً">
+   <div>
+    <span class="aib-badge">✦ جديد • مجاناً</span>
+    <h2>دُرّة <span>AI Build</span></h2>
+    <p class="aib-tag">صف فكرتك... ودُرّة تبنيها</p>
+    <p class="aib-desc">أداة مجانية من دُرّة السجلات — اصنع موقعك أو أداتك الرقمية بالذكاء الاصطناعي خلال ثوانٍ مع معاينة فورية وتصدير كامل.</p>
+    <span class="aib-cta">جرّب المنصة مجاناً ←</span><span class="aib-url">build.durrat-sijillat.com</span>
+   </div>
+   <div class="aib-mock" aria-hidden="true">
+    <div class="bar"><i></i><i></i><i></i><span>build.durrat-sijillat.com</span></div>
+    <div class="cols">
+     <div class="chat"><div class="b u">صمّم لي موقع مدرسة بألوان كحلي وذهبي</div><div class="b a">✦ تم إنشاء الموقع — جارٍ العرض في المعاينة</div><div class="b u">أضف صفحة تواصل</div></div>
+     <div class="pv"><div class="h"></div><div class="r"><i></i><i></i><i></i></div><div class="l"></div><div class="l s"></div></div>
+    </div>
+   </div>
+  </a>
+ </div>
+</section>
 
 <section id="categories">
  <div class="wrap">
