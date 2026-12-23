@@ -356,7 +356,7 @@ footer .fs{color:var(--gold2);font-size:13px;margin-bottom:12px}
   </div>
   <div class="count" id="count" aria-live="polite"></div>
   <div class="grid" id="grid"></div>
-  <div class="empty" id="empty">لا توجد منتجات مطابقة لبحثك. جرّب كلمة أخرى أو اختر «الكل».</div>
+  <div class="empty" id="empty"><div id="emptyMsg">لا توجد منتجات مطابقة لبحثك. جرّب كلمة أخرى أو اختر «الكل».</div><button type="button" class="chip" id="resetFilters" style="margin-top:14px">عرض كل المنتجات</button></div>
  </div>
 </section>
 
@@ -504,16 +504,22 @@ function apply(){
     ch.setAttribute('aria-selected', ch.classList.contains('on') ? 'true':'false');
   });
   $('#clr').style.display = state.q ? 'block' : 'none';
+  var em = $('#emptyMsg');
+  if(em){
+    if(!list.length && state.sale) em.textContent = 'لا توجد منتجات عليها عروض'+(state.cat!=='الكل'?' في «'+state.cat+'»':'')+(state.q?' لنتيجة «'+state.q+'»':'')+'. اضغط «العروض والخصومات» مرة أخرى أو «عرض كل المنتجات» لإلغاء فلتر العروض.';
+    else em.textContent = 'لا توجد منتجات مطابقة لبحثك. جرّب كلمة أخرى أو اختر «الكل».';
+  }
 }
 function setCat(c){
   if(c==='__sale'){ state.sale = !state.sale; }
-  else { state.cat = c; if(c==='الكل') state.sale=false; }
+  else { state.cat = c; state.sale=false; } // اختيار أي تصنيف (بما فيه «الكل») يلغي فلتر «العروض»
   apply();
 }
 $('#chips').addEventListener('click', function(e){ var b=e.target.closest('.chip'); if(b) setCat(b.getAttribute('data-cat')); });
 $('#q').addEventListener('input', function(e){ state.q = e.target.value; apply(); });
 $('#clr').onclick=function(){ state.q=''; $('#q').value=''; apply(); $('#q').focus(); };
 $('#sort').onchange=function(e){ state.sort=e.target.value; apply(); };
+$('#resetFilters').onclick=function(){ state.q=''; $('#q').value=''; state.sale=false; state.cat='الكل'; apply(); };
 
 function goProducts(cat){
   if(cat==='__custom'){ document.getElementById('custom').scrollIntoView({behavior:'smooth'}); return; }
