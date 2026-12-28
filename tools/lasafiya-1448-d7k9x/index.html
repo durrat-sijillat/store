@@ -1,0 +1,1309 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>مولّد بطاقات تنفيذ برامج الفترات اللاصفية — خطة ١٤٤٨هـ | دُرّة السجلات</title>
+<style>
+  :root {
+    --ui-bg: #F3F5F9;
+    --ui-panel: #FFFFFF;
+    --ui-border: #E2E8F0;
+    --ui-navy: #0C1E3C;
+    --ui-gold: #B98A2F;
+    --ui-text: #1E293B;
+    --ui-muted: #64748B;
+    --ui-radius: 12px;
+    --font-main: 'Cairo', 'Tajawal', 'Noto Sans Arabic', 'Segoe UI', Tahoma, sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: var(--font-main);
+    background: var(--ui-bg);
+    color: var(--ui-text);
+    line-height: 1.55;
+    min-height: 100vh;
+  }
+
+  /* ===== TOP BAR ===== */
+  .topbar {
+    background: linear-gradient(135deg, #0C1E3C 0%, #15325E 100%);
+    color: #fff;
+    padding: 12px 22px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    border-bottom: 3px solid #C9A24A;
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    box-shadow: 0 4px 14px rgba(12, 30, 60, 0.16);
+  }
+  .brand-box { display: flex; align-items: center; gap: 12px; }
+  .brand-emblem {
+    width: 42px; height: 42px; border-radius: 10px;
+    background: linear-gradient(135deg, #C9A24A, #9B7122);
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 800; font-size: 19px; color: #0C1E3C;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.25);
+  }
+  .brand-title h1 { font-size: 16px; font-weight: 800; letter-spacing: 0; }
+  .brand-title p { font-size: 12px; color: #CBD5E1; }
+
+  .top-stats {
+    display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  }
+  .stat-pill {
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(201,162,74,0.45);
+    border-radius: 999px;
+    padding: 5px 13px;
+    font-size: 12.5px;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .stat-pill strong { color: #F5D78E; font-size: 14px; }
+
+  .top-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .btn {
+    font-family: var(--font-main);
+    border: none; border-radius: 9px;
+    padding: 8px 15px; font-size: 13px; font-weight: 700;
+    cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+    transition: all 0.18s ease;
+  }
+  .btn-gold { background: linear-gradient(135deg, #D4AF5A, #B98A2F); color: #0C1E3C; }
+  .btn-gold:hover { filter: brightness(1.06); transform: translateY(-1px); }
+  .btn-light { background: rgba(255,255,255,0.14); color: #fff; border: 1px solid rgba(255,255,255,0.22); }
+  .btn-light:hover { background: rgba(255,255,255,0.22); }
+  .btn-outline { background: #fff; color: #0C1E3C; border: 1px solid #CBD5E1; }
+  .btn-outline:hover { border-color: #0C1E3C; background: #F8FAFC; }
+  .btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 7px; }
+  .btn-danger { background: #FEE2E2; color: #B91C1C; border: 1px solid #FECACA; }
+
+  /* ===== MAIN LAYOUT ===== */
+  .workspace {
+    display: grid;
+    grid-template-columns: 430px 1fr;
+    gap: 18px;
+    padding: 18px 20px 30px;
+    max-width: 1520px;
+    margin: 0 auto;
+    align-items: start;
+  }
+
+  /* ===== SIDEBAR ===== */
+  .sidebar {
+    background: var(--ui-panel);
+    border: 1px solid var(--ui-border);
+    border-radius: var(--ui-radius);
+    overflow: hidden;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+  }
+  .tabs-nav {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    background: #F8FAFC;
+    border-bottom: 1px solid var(--ui-border);
+  }
+  .tab-btn {
+    font-family: var(--font-main);
+    padding: 11px 6px;
+    border: none;
+    background: transparent;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ui-muted);
+    cursor: pointer;
+    border-bottom: 3px solid transparent;
+    transition: 0.15s;
+  }
+  .tab-btn.active {
+    color: var(--ui-navy);
+    background: #fff;
+    border-bottom-color: var(--ui-gold);
+  }
+  .tab-pane { display: none; padding: 14px; }
+  .tab-pane.active { display: block; }
+
+  /* Program Selector */
+  .search-row { display: flex; gap: 6px; margin-bottom: 10px; }
+  .input, .textarea, .select {
+    width: 100%;
+    font-family: var(--font-main);
+    font-size: 13px;
+    padding: 8px 10px;
+    border: 1px solid #CBD5E1;
+    border-radius: 8px;
+    background: #fff;
+    color: var(--ui-text);
+    transition: border-color 0.15s;
+  }
+  .input:focus, .textarea:focus, .select:focus {
+    outline: none;
+    border-color: #0E4D64;
+    box-shadow: 0 0 0 3px rgba(14, 77, 100, 0.1);
+  }
+  .textarea { resize: vertical; min-height: 76px; line-height: 1.5; }
+
+  .filter-pills {
+    display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 10px;
+  }
+  .pill {
+    font-family: var(--font-main);
+    border: 1px solid #CBD5E1;
+    background: #F8FAFC;
+    color: #334155;
+    padding: 4px 9px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .pill.active {
+    background: #0C1E3C;
+    color: #fff;
+    border-color: #0C1E3C;
+  }
+
+  .program-list {
+    max-height: 540px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding-left: 3px;
+  }
+  .program-item {
+    border: 1px solid #E2E8F0;
+    border-radius: 9px;
+    padding: 9px 11px;
+    cursor: pointer;
+    transition: all 0.15s;
+    background: #fff;
+  }
+  .program-item:hover { border-color: #94A3B8; background: #F8FAFC; }
+  .program-item.selected {
+    border-color: #B98A2F;
+    background: #FBF8F1;
+    box-shadow: 0 0 0 2px rgba(185, 138, 47, 0.18);
+  }
+  .prog-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 3px; }
+  .prog-title { font-size: 13px; font-weight: 700; color: #0F172A; }
+  .prog-code { font-size: 10.5px; font-weight: 800; color: #64748B; background: #F1F5F9; padding: 1px 6px; border-radius: 5px; }
+  .prog-meta { display: flex; align-items: center; gap: 6px; font-size: 11px; color: #475569; flex-wrap: wrap; }
+  .badge-morning { background: #FEF3C7; color: #92400E; padding: 1px 7px; border-radius: 999px; font-weight: 700; }
+  .badge-break { background: #DBEAFE; color: #1E40AF; padding: 1px 7px; border-radius: 999px; font-weight: 700; }
+  .badge-prayer { background: #DCFCE7; color: #166534; padding: 1px 7px; border-radius: 999px; font-weight: 700; }
+
+  /* Form Fields */
+  .field { margin-bottom: 10px; }
+  .field label { display: block; font-size: 12px; font-weight: 700; color: #334155; margin-bottom: 4px; }
+  .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .field-row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+  .hint { font-size: 11px; color: #64748B; margin-top: 3px; }
+
+  .upload-box {
+    border: 1.5px dashed #CBD5E1;
+    border-radius: 9px;
+    padding: 10px;
+    text-align: center;
+    background: #F8FAFC;
+  }
+  .upload-box input[type="file"] { font-size: 11.5px; width: 100%; }
+
+  /* ===== PREVIEW AREA ===== */
+  .preview-column {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+  }
+  .theme-bar {
+    width: 100%;
+    max-width: 210mm;
+    background: #fff;
+    border: 1px solid var(--ui-border);
+    border-radius: var(--ui-radius);
+    padding: 10px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    box-shadow: 0 2px 8px rgba(15,23,42,0.04);
+  }
+  .theme-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .theme-label { font-size: 12.5px; font-weight: 800; color: #334155; }
+  .theme-btn {
+    font-family: var(--font-main);
+    border: 1.5px solid #CBD5E1;
+    background: #fff;
+    padding: 6px 12px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .theme-btn .dot { width: 11px; height: 11px; border-radius: 50%; display: inline-block; }
+  .theme-btn.active { border-color: #0C1E3C; background: #F1F5F9; box-shadow: 0 0 0 2px rgba(12,30,60,0.1); }
+
+  /* ===== A4 PRINTABLE CARD ===== */
+  .a4-sheet {
+    width: 210mm;
+    min-height: 297mm;
+    background: #fff;
+    box-shadow: 0 10px 34px rgba(12, 30, 60, 0.14);
+    border-radius: 6px;
+    padding: 11mm 12mm;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  /* Theme Variables on A4 */
+  .a4-sheet.theme-official {
+    --c-primary: #0F6B5B;
+    --c-secondary: #1673A4;
+    --c-accent: #1E9E7A;
+    --c-soft: #F0F9F6;
+    --c-border: #B8DDD3;
+    --c-bg: #FFFFFF;
+    --c-header-text: #FFFFFF;
+  }
+  .a4-sheet.theme-pearl {
+    --c-primary: #0E4D64;
+    --c-secondary: #1673A4;
+    --c-accent: #4BA46E;
+    --c-soft: #F4F8FA;
+    --c-border: #C4DBE6;
+    --c-bg: #FFFFFF;
+    --c-header-text: #FFFFFF;
+  }
+  .a4-sheet.theme-luxury {
+    --c-primary: #0C1E3C;
+    --c-secondary: #1B365D;
+    --c-accent: #B98A2F;
+    --c-soft: #FBF8F1;
+    --c-border: #DFCFA8;
+    --c-bg: #FFFDF9;
+    --c-header-text: #FFFFFF;
+  }
+
+  .a4-sheet { background: var(--c-bg); }
+  .a4-frame {
+    border: 1.8px solid var(--c-primary);
+    border-radius: 10px;
+    padding: 8mm;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 4.5mm;
+    position: relative;
+  }
+  .a4-sheet.theme-luxury .a4-frame {
+    border: 2px solid var(--c-accent);
+    box-shadow: inset 0 0 0 3px #FFFDF9, inset 0 0 0 4.5px var(--c-primary);
+  }
+
+  /* Card Header */
+  .card-header {
+    background: linear-gradient(135deg, var(--c-primary) 0%, var(--c-secondary) 100%);
+    color: var(--c-header-text);
+    border-radius: 8px;
+    padding: 12px 16px;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 10px;
+    border-bottom: 3.5px solid var(--c-accent);
+  }
+  .hdr-right { font-size: 11px; line-height: 1.55; }
+  .hdr-right .ministry { font-weight: 800; font-size: 12px; }
+  .hdr-center { text-align: center; }
+  .hdr-center .doc-badge {
+    display: inline-block;
+    background: rgba(255,255,255,0.16);
+    border: 1px solid rgba(255,255,255,0.35);
+    padding: 2px 12px;
+    border-radius: 999px;
+    font-size: 10.5px;
+    font-weight: 700;
+    margin-bottom: 3px;
+  }
+  .hdr-center h2 { font-size: 16.5px; font-weight: 800; letter-spacing: 0; }
+  .hdr-left { display: flex; justify-content: flex-end; align-items: center; }
+  .school-logo-box {
+    width: 62px; height: 62px; border-radius: 10px;
+    background: rgba(255,255,255,0.95);
+    border: 1.5px solid var(--c-accent);
+    display: flex; align-items: center; justify-content: center;
+    overflow: hidden; padding: 4px;
+    color: var(--c-primary); font-size: 10px; font-weight: 700; text-align: center;
+  }
+  .school-logo-box img { max-width: 100%; max-height: 100%; object-fit: contain; }
+
+  /* Program Title Banner */
+  .prog-banner {
+    background: var(--c-soft);
+    border: 1px solid var(--c-border);
+    border-right: 5px solid var(--c-accent);
+    border-radius: 8px;
+    padding: 9px 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+  .prog-banner .pb-label { font-size: 10.5px; color: #64748B; font-weight: 700; }
+  .prog-banner .pb-name { font-size: 16px; font-weight: 800; color: var(--c-primary); }
+  .prog-banner .pb-chips { display: flex; gap: 6px; flex-wrap: wrap; }
+  .pb-chip {
+    background: #fff;
+    border: 1px solid var(--c-border);
+    color: var(--c-primary);
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 800;
+  }
+  .pb-chip.accent {
+    background: var(--c-primary);
+    color: #fff;
+    border-color: var(--c-primary);
+  }
+
+  /* Meta Grid Table */
+  .meta-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 11.5px;
+  }
+  .meta-table th, .meta-table td {
+    border: 1px solid var(--c-border);
+    padding: 6px 9px;
+    text-align: right;
+  }
+  .meta-table th {
+    background: var(--c-soft);
+    color: var(--c-primary);
+    font-weight: 800;
+    width: 15%;
+    white-space: nowrap;
+  }
+  .meta-table td { background: #fff; font-weight: 600; color: #1E293B; }
+
+  /* Minutes Bar */
+  .minutes-strip {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+  }
+  .m-box {
+    border: 1px solid var(--c-border);
+    border-radius: 8px;
+    padding: 6px 8px;
+    text-align: center;
+    background: #fff;
+  }
+  .m-box.highlight {
+    background: var(--c-soft);
+    border-color: var(--c-accent);
+  }
+  .m-box .ml { font-size: 10px; color: #64748B; font-weight: 700; }
+  .m-box .mv { font-size: 15px; font-weight: 800; color: var(--c-primary); }
+
+  /* Content Sections */
+  .sec-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4mm;
+  }
+  .sec-card {
+    border: 1px solid var(--c-border);
+    border-radius: 8px;
+    overflow: hidden;
+    background: #fff;
+  }
+  .sec-head {
+    background: var(--c-soft);
+    color: var(--c-primary);
+    font-size: 12px;
+    font-weight: 800;
+    padding: 5.5px 11px;
+    border-bottom: 1px solid var(--c-border);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .sec-head::before {
+    content: "";
+    width: 7px; height: 7px; border-radius: 2px;
+    background: var(--c-accent);
+    display: inline-block;
+  }
+  .sec-body {
+    padding: 8px 12px;
+    font-size: 11.3px;
+    color: #1E293B;
+    line-height: 1.6;
+  }
+  .sec-body ul, .sec-body ol { padding-right: 16px; }
+  .sec-body li { margin-bottom: 3px; }
+
+  /* Evidence Photos */
+  .evidence-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4mm;
+  }
+  .photo-slot {
+    border: 1.2px dashed var(--c-border);
+    border-radius: 8px;
+    height: 40mm;
+    background: var(--c-soft);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    position: relative;
+  }
+  .photo-slot img {
+    width: 100%; height: 100%; object-fit: cover;
+  }
+  .photo-placeholder {
+    color: #64748B; font-size: 11px; font-weight: 700; text-align: center; padding: 8px;
+  }
+  .photo-caption {
+    position: absolute; bottom: 0; left: 0; right: 0;
+    background: rgba(12, 30, 60, 0.72);
+    color: #fff; font-size: 10px; padding: 3px 8px; text-align: center;
+  }
+
+  /* Signatures */
+  .sig-row {
+    margin-top: auto;
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 8px;
+    border-top: 1.5px solid var(--c-border);
+    padding-top: 8px;
+    text-align: center;
+    font-size: 11.5px;
+  }
+  .sig-box .s-role { font-weight: 800; color: var(--c-primary); font-size: 11.5px; }
+  .sig-box .s-name { font-weight: 700; color: #334155; margin-top: 2px; min-height: 18px; }
+  .sig-box .s-line { margin-top: 12px; color: #94A3B8; font-size: 10.5px; }
+
+  .card-footer {
+    text-align: center;
+    font-size: 9.5px;
+    color: #64748B;
+    margin-top: 4px;
+    display: flex;
+    justify-content: space-between;
+    padding: 0 4px;
+  }
+
+  /* ===== MODAL (LOG) ===== */
+  .modal-backdrop {
+    display: none;
+    position: fixed; inset: 0;
+    background: rgba(15, 23, 42, 0.55);
+    z-index: 100;
+    align-items: center; justify-content: center;
+    padding: 20px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    background: #fff;
+    border-radius: 14px;
+    width: 100%; max-width: 820px;
+    max-height: 85vh;
+    display: flex; flex-direction: column;
+    overflow: hidden;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.25);
+  }
+  .modal-header {
+    background: #0C1E3C; color: #fff;
+    padding: 14px 18px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .modal-body { padding: 16px; overflow-y: auto; }
+  .log-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  .log-table th, .log-table td { border: 1px solid #E2E8F0; padding: 8px; text-align: right; }
+  .log-table th { background: #F8FAFC; color: #0C1E3C; }
+
+  .toast {
+    position: fixed; bottom: 20px; left: 20px;
+    background: #0C1E3C; color: #fff;
+    border-right: 4px solid #C9A24A;
+    padding: 10px 16px; border-radius: 10px;
+    font-size: 13px; font-weight: 700;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+    opacity: 0; transform: translateY(10px);
+    transition: all 0.25s; pointer-events: none; z-index: 120;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+
+  /* ===== PRINT STYLES ===== */
+  @page { size: A4 portrait; margin: 0; }
+  @media print {
+    body { background: #fff !important; }
+    .topbar, .sidebar, .theme-bar, .modal-backdrop, .toast { display: none !important; }
+    .workspace { display: block !important; padding: 0 !important; margin: 0 !important; max-width: none !important; }
+    .preview-column { display: block !important; }
+    .a4-sheet {
+      width: 210mm !important;
+      height: 297mm !important;
+      min-height: 297mm !important;
+      box-shadow: none !important;
+      border-radius: 0 !important;
+      margin: 0 !important;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+  }
+
+  @media (max-width: 1180px) {
+    .workspace { grid-template-columns: 1fr; }
+    .a4-sheet { width: 100%; min-height: auto; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand-box">
+    <div class="brand-emblem">د</div>
+    <div class="brand-title">
+      <h1>مولّد بطاقات تنفيذ برامج الفترات اللاصفية — خطة ١٤٤٨هـ</h1>
+      <p>٦٠ نموذجاً تربوياً جاهزاً + ٣ تصاميم طباعة فورية | يعمل بدون إنترنت — دُرّة السجلات</p>
+    </div>
+  </div>
+
+  <div class="top-stats">
+    <div class="stat-pill">البطاقات المحفوظة: <strong id="statCount">٠</strong></div>
+    <div class="stat-pill">مجموع الدقائق المنجزة: <strong id="statMinutes">٠</strong> دقيقة</div>
+  </div>
+
+  <div class="top-actions">
+    <button class="btn btn-light" onclick="openLogModal()">📋 سجل البطاقات</button>
+    <button class="btn btn-light" onclick="saveCurrentToLog()">💾 حفظ في السجل</button>
+    <button class="btn btn-gold" onclick="window.print()">🖨️ طباعة / حفظ PDF</button>
+  </div>
+</header>
+
+<main class="workspace">
+  <!-- RIGHT SIDEBAR -->
+  <aside class="sidebar">
+    <nav class="tabs-nav">
+      <button class="tab-btn active" onclick="switchTab('programs', this)">البرامج (٦٠)</button>
+      <button class="tab-btn" onclick="switchTab('school', this)">المدرسة</button>
+      <button class="tab-btn" onclick="switchTab('exec', this)">التنفيذ</button>
+      <button class="tab-btn" onclick="switchTab('content', this)">المحتوى والشواهد</button>
+    </nav>
+
+    <!-- TAB 1: PROGRAMS -->
+    <section id="tab-programs" class="tab-pane active">
+      <div class="search-row">
+        <input type="text" id="searchInput" class="input" placeholder="ابحث عن برنامج أو مجال..." oninput="renderProgramList()">
+        <button class="btn btn-outline btn-sm" onclick="createCustomProgram()" title="إضافة برنامج مخصص">+ مخصص</button>
+      </div>
+      <div class="filter-pills">
+        <button class="pill active" onclick="setFilter('all', this)">الكل (٦٠)</button>
+        <button class="pill" onclick="setFilter('morning', this)">الاصطفاف (٢٠)</button>
+        <button class="pill" onclick="setFilter('break', this)">الاستراحات (٢٥)</button>
+        <button class="pill" onclick="setFilter('prayer', this)">الصلاة (١٥)</button>
+      </div>
+      <div id="programList" class="program-list"></div>
+    </section>
+
+    <!-- TAB 2: SCHOOL -->
+    <section id="tab-school" class="tab-pane">
+      <div class="field">
+        <label>الإدارة العامة للتعليم</label>
+        <input type="text" id="fDept" class="input" placeholder="مثال: الإدارة العامة للتعليم بمحافظة ..." oninput="syncPreview(); saveSchoolSettings()">
+      </div>
+      <div class="field">
+        <label>اسم المدرسة</label>
+        <input type="text" id="fSchool" class="input" placeholder="اكتب اسم المدرسة هنا..." oninput="syncPreview(); saveSchoolSettings()">
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label>الفصل الدراسي</label>
+          <select id="fTerm" class="select" onchange="syncPreview(); saveSchoolSettings()">
+            <option value="الفصل الدراسي الأول">الفصل الدراسي الأول</option>
+            <option value="الفصل الدراسي الثاني">الفصل الدراسي الثاني</option>
+            <option value="الفصل الدراسي الثالث">الفصل الدراسي الثالث</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>العام الدراسي</label>
+          <input type="text" id="fYear" class="input" value="١٤٤٨هـ" oninput="syncPreview(); saveSchoolSettings()">
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label>منفّذ البرنامج</label>
+          <input type="text" id="fExecutor" class="input" placeholder="اسم المعلم / رائد النشاط" oninput="syncPreview(); saveSchoolSettings()">
+        </div>
+        <div class="field">
+          <label>رائد النشاط / وكيل الشؤون</label>
+          <input type="text" id="fSupervisor" class="input" placeholder="اسم رائد النشاط" oninput="syncPreview(); saveSchoolSettings()">
+        </div>
+      </div>
+      <div class="field">
+        <label>مدير / مديرة المدرسة</label>
+        <input type="text" id="fPrincipal" class="input" placeholder="اسم مدير المدرسة" oninput="syncPreview(); saveSchoolSettings()">
+      </div>
+      <div class="field">
+        <label>شعار المدرسة (اختياري — يُحفظ تلقائياً في المتصفح)</label>
+        <div class="upload-box">
+          <input type="file" id="logoUpload" accept="image/*" onchange="handleLogoUpload(event)">
+          <div class="hint">ارفع شعار مدرستك PNG/JPG ليظهر أعلى البطاقة فوراً</div>
+          <button class="btn btn-danger btn-sm" style="margin-top:6px" onclick="clearLogo()">إزالة الشعار</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: EXECUTION -->
+    <section id="tab-exec" class="tab-pane">
+      <div class="field">
+        <label>عنوان البرنامج</label>
+        <input type="text" id="fTitle" class="input" oninput="syncPreview()">
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label>الفترة اللاصفية</label>
+          <select id="fPeriod" class="select" onchange="syncPreview()">
+            <option value="الاصطفاف الصباحي">الاصطفاف الصباحي</option>
+            <option value="الاستراحات والفسح">الاستراحات والفسح</option>
+            <option value="وقت الصلاة">وقت الصلاة</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>المجال / المحور</label>
+          <input type="text" id="fDomain" class="input" oninput="syncPreview()">
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label>تاريخ التنفيذ</label>
+          <input type="text" id="fDate" class="input" placeholder="مثال: ١٤٤٨/٠٥/١٢هـ" oninput="syncPreview()">
+        </div>
+        <div class="field">
+          <label>مكان التنفيذ</label>
+          <input type="text" id="fLocation" class="input" value="الساحة المدرسية" oninput="syncPreview()">
+        </div>
+      </div>
+      <div class="field-row-3">
+        <div class="field">
+          <label>من الساعة</label>
+          <input type="time" id="fStartTime" class="input" value="07:00" onchange="calcMinutes(); syncPreview()">
+        </div>
+        <div class="field">
+          <label>إلى الساعة</label>
+          <input type="time" id="fEndTime" class="input" value="07:10" onchange="calcMinutes(); syncPreview()">
+        </div>
+        <div class="field">
+          <label>المدة (بالدقائق)</label>
+          <input type="number" id="fDuration" class="input" min="1" max="180" value="10" oninput="syncPreview()">
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label>الفئة المستهدفة</label>
+          <input type="text" id="fTarget" class="input" oninput="syncPreview()">
+        </div>
+        <div class="field">
+          <label>عدد المشاركين</label>
+          <input type="number" id="fParticipants" class="input" min="1" value="120" oninput="syncPreview()">
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: CONTENT & EVIDENCE -->
+    <section id="tab-content" class="tab-pane">
+      <div class="field">
+        <label>الأهداف التربوية (سطر لكل هدف)</label>
+        <textarea id="fGoals" class="textarea" oninput="syncPreview()"></textarea>
+      </div>
+      <div class="field">
+        <label>آلية وإجراءات التنفيذ (سطر لكل خطوة)</label>
+        <textarea id="fSteps" class="textarea" oninput="syncPreview()"></textarea>
+      </div>
+      <div class="field">
+        <label>الأدوات والوسائل المستخدمة</label>
+        <input type="text" id="fTools" class="input" oninput="syncPreview()">
+      </div>
+      <div class="field">
+        <label>مؤشر الأثر / الشاهد المقترح</label>
+        <input type="text" id="fEvidence" class="input" oninput="syncPreview()">
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label>صورة الشاهد (١)</label>
+          <div class="upload-box">
+            <input type="file" accept="image/*" onchange="handlePhoto(event, 1)">
+            <input type="text" id="fCap1" class="input" style="margin-top:6px" placeholder="تعليق الصورة ١" oninput="syncPreview()">
+          </div>
+        </div>
+        <div class="field">
+          <label>صورة الشاهد (٢)</label>
+          <div class="upload-box">
+            <input type="file" accept="image/*" onchange="handlePhoto(event, 2)">
+            <input type="text" id="fCap2" class="input" style="margin-top:6px" placeholder="تعليق الصورة ٢" oninput="syncPreview()">
+          </div>
+        </div>
+      </div>
+    </section>
+  </aside>
+
+  <!-- LEFT PREVIEW COLUMN -->
+  <section class="preview-column">
+    <div class="theme-bar">
+      <div class="theme-group">
+        <span class="theme-label">قالب التصميم للطباعة:</span>
+        <button class="theme-btn active" onclick="setTheme('theme-official', this)">
+          <span class="dot" style="background:#0F6B5B"></span> ١. رسمي أخضر تعليمي
+        </button>
+        <button class="theme-btn" onclick="setTheme('theme-pearl', this)">
+          <span class="dot" style="background:#0E4D64"></span> ٢. بحري عصري أنيق
+        </button>
+        <button class="theme-btn" onclick="setTheme('theme-luxury', this)">
+          <span class="dot" style="background:#B98A2F"></span> ٣. كلاسيكي فاخر
+        </button>
+      </div>
+      <button class="btn btn-outline btn-sm" onclick="clearPhotos()">مسح صور الشواهد</button>
+    </div>
+
+    <!-- A4 SHEET -->
+    <article id="a4Sheet" class="a4-sheet theme-official">
+      <div class="a4-frame">
+        <!-- HEADER -->
+        <div class="card-header">
+          <div class="hdr-right">
+            <div class="ministry">المملكة العربية السعودية — وزارة التعليم</div>
+            <div id="pDept">الإدارة العامة للتعليم: ..........................</div>
+            <div id="pSchool">المدرسة: ........................................</div>
+          </div>
+          <div class="hdr-center">
+            <div class="doc-badge">خطة الفترات اللاصفية — <span id="pYear">١٤٤٨هـ</span></div>
+            <h2>بطاقة توثيق تنفيذ برنامج</h2>
+          </div>
+          <div class="hdr-left">
+            <div id="pLogoBox" class="school-logo-box">شعار<br>المدرسة</div>
+          </div>
+        </div>
+
+        <!-- PROGRAM BANNER -->
+        <div class="prog-banner">
+          <div>
+            <div class="pb-label">اسم البرنامج المنفّذ</div>
+            <div class="pb-name" id="pTitle">—</div>
+          </div>
+          <div class="pb-chips">
+            <span class="pb-chip accent" id="pPeriod">—</span>
+            <span class="pb-chip" id="pCode">M-01</span>
+          </div>
+        </div>
+
+        <!-- META TABLE -->
+        <table class="meta-table">
+          <tr>
+            <th>المجال / المحور</th>
+            <td id="pDomain">—</td>
+            <th>الفصل الدراسي</th>
+            <td id="pTerm">الفصل الدراسي الأول</td>
+          </tr>
+          <tr>
+            <th>تاريخ التنفيذ</th>
+            <td id="pDate">.... / .... / ١٤٤٨هـ</td>
+            <th>مكان التنفيذ</th>
+            <td id="pLocation">الساحة المدرسية</td>
+          </tr>
+          <tr>
+            <th>الفئة المستهدفة</th>
+            <td id="pTarget">—</td>
+            <th>وقت التنفيذ</th>
+            <td id="pTimeRange">07:00 – 07:10</td>
+          </tr>
+        </table>
+
+        <!-- MINUTES & METRICS STRIP -->
+        <div class="minutes-strip">
+          <div class="m-box highlight">
+            <div class="ml">مدة البرنامج</div>
+            <div class="mv"><span id="pDuration">10</span> دقيقة</div>
+          </div>
+          <div class="m-box">
+            <div class="ml">عدد المشاركين</div>
+            <div class="mv"><span id="pParticipants">120</span> طالب/ة</div>
+          </div>
+          <div class="m-box">
+            <div class="ml">دقائق الفترة المسجّلة</div>
+            <div class="mv"><span id="pPeriodTotal">10</span> دقيقة</div>
+          </div>
+          <div class="m-box highlight">
+            <div class="ml">إجمالي دقائق المدرسة</div>
+            <div class="mv"><span id="pSchoolTotal">10</span> دقيقة</div>
+          </div>
+        </div>
+
+        <!-- GOALS & STEPS -->
+        <div class="sec-grid">
+          <div class="sec-card">
+            <div class="sec-head">الأهداف التربوية للبرنامج</div>
+            <div class="sec-body"><ul id="pGoals"></ul></div>
+          </div>
+          <div class="sec-card">
+            <div class="sec-head">آلية وإجراءات التنفيذ</div>
+            <div class="sec-body"><ol id="pSteps"></ol></div>
+          </div>
+        </div>
+
+        <!-- TOOLS & EVIDENCE -->
+        <div class="sec-grid">
+          <div class="sec-card">
+            <div class="sec-head">الأدوات والوسائل المستخدمة</div>
+            <div class="sec-body" id="pTools">—</div>
+          </div>
+          <div class="sec-card">
+            <div class="sec-head">مؤشر الأثر والشاهد الميداني</div>
+            <div class="sec-body" id="pEvidence">—</div>
+          </div>
+        </div>
+
+        <!-- EVIDENCE PHOTOS -->
+        <div class="sec-card">
+          <div class="sec-head">التوثيق المصوّر والشواهد الميدانية</div>
+          <div class="sec-body">
+            <div class="evidence-grid">
+              <div class="photo-slot" id="pSlot1">
+                <div class="photo-placeholder">مساحة صورة الشاهد (١)<br><small>يمكن رفع الصورة من تبويب «المحتوى والشواهد»</small></div>
+              </div>
+              <div class="photo-slot" id="pSlot2">
+                <div class="photo-placeholder">مساحة صورة الشاهد (٢)<br><small>يمكن رفع الصورة من تبويب «المحتوى والشواهد»</small></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SIGNATURES -->
+        <div class="sig-row">
+          <div class="sig-box">
+            <div class="s-role">منفّذ البرنامج</div>
+            <div class="s-name" id="pExecutor">....................................</div>
+            <div class="s-line">التوقيع: ........................</div>
+          </div>
+          <div class="sig-box">
+            <div class="s-role">رائد النشاط / المشرف</div>
+            <div class="s-name" id="pSupervisor">....................................</div>
+            <div class="s-line">التوقيع: ........................</div>
+          </div>
+          <div class="sig-box">
+            <div class="s-role">يعتمد — مدير المدرسة</div>
+            <div class="s-name" id="pPrincipal">....................................</div>
+            <div class="s-line">التوقيع والختم: .................</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card-footer">
+        <span>نموذج توثيق برامج الفترات اللاصفية — خطة ١٤٤٨هـ</span>
+        <span>حزمة «دُرّة السجلات» التفاعلية</span>
+      </div>
+    </article>
+  </section>
+</main>
+
+<!-- SAVED LOG MODAL -->
+<div id="logModal" class="modal-backdrop">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>📋 سجل البطاقات المنجزة وحصر الدقائق</h3>
+      <button class="btn btn-light btn-sm" onclick="closeLogModal()">إغلاق ✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="minutes-strip" style="margin-bottom:14px">
+        <div class="m-box"><div class="ml">الاصطفاف الصباحي</div><div class="mv" id="logMorning">0 د</div></div>
+        <div class="m-box"><div class="ml">الاستراحات والفسح</div><div class="mv" id="logBreak">0 د</div></div>
+        <div class="m-box"><div class="ml">وقت الصلاة</div><div class="mv" id="logPrayer">0 د</div></div>
+        <div class="m-box highlight"><div class="ml">الإجمالي الكلي</div><div class="mv" id="logGrand">0 د</div></div>
+      </div>
+      <div style="display:flex; gap:8px; margin-bottom:12px; flex-wrap:wrap">
+        <button class="btn btn-outline btn-sm" onclick="exportLogJson()">⬇️ تصدير نسخة احتياطية JSON</button>
+        <button class="btn btn-danger btn-sm" onclick="clearLog()">🗑️ مسح السجل</button>
+      </div>
+      <table class="log-table">
+        <thead>
+          <tr>
+            <th>#</th><th>البرنامج</th><th>الفترة</th><th>التاريخ</th><th>الدقائق</th><th>المشاركون</th><th>إجراء</th>
+          </tr>
+        </thead>
+        <tbody id="logTbody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+const PROGRAMS = [{"id":1,"code":"M-01","title":"رسائل القيم الإسلامية","period":"الاصطفاف الصباحي","periodKey":"morning","domain":"القيم والسلوك الإيجابي","duration":10,"target":"جميع طلاب/طالبات المدرسة","goals":["ترسيخ قيمة إسلامية أسبوعية (الصدق، الإحسان، الأمانة) في سلوك المتعلمين.","ربط القيمة بمواقف يومية واقعية داخل المدرسة والأسرة.","تعزيز القدوة الحسنة عبر قصص تربوية قصيرة وهادفة."],"steps":["تخصيص فقرة صباحية موجزة في الإذاعة المدرسية لعرض قيمة الأسبوع وآية أو حديث مرتبط بها.","تقديم موقف تمثيلي قصير من طلاب الصفوف العليا يجسّد تطبيق القيمة عملياً.","طرح سؤال تفاعلي سريع على الصفوف وتكريم أسرع إجابة إيجابية ببطاقة تميّز.","تعليق ملصق القيمة في الساحة والفصول لمتابعة تطبيقها طوال الأسبوع."],"tools":"ميكروفون الإذاعة، بطاقات القيم، لوحة القيمة الأسبوعية.","evidence":"صورة لتنفيذ الفقرة الصباحية + كشف الطالب/الطالبة القدوة في تطبيق القيمة."},{"id":2,"code":"M-02","title":"المواطنة والانتماء الوطني","period":"الاصطفاف الصباحي","periodKey":"morning","domain":"الهوية الوطنية والمواطنة","duration":10,"target":"جميع طلاب/طالبات المدرسة","goals":["تعميق الاعتزاز بالوطن والقيادة الرشيدة والنشيد الوطني السعودي.","التعريف بمنجزات رؤية السعودية ٢٠٣٠ بأسلوب مبسّط يناسب المرحلة.","غرس روح المسؤولية تجاه الممتلكات العامة وخدمة المجتمع."],"steps":["ترديد النشيد الوطني بانضباط واعتزاز مع إشراف رواد الفصول.","استعراض معلومة وطنية صباحية حول مشروع أو منجز من منجزات المملكة.","تنظيم فقرة «كلمتي لوطني» بمشاركة طالبين من كل مرحلة.","توثيق أبرز عبارات الطلاب على لوحة الانتماء الوطني بالمدرسة."],"tools":"العلم السعودي، الإذاعة المدرسية، لوحة منجزات الوطن.","evidence":"لقطات من الاصطفاف والفقرة الوطنية + صورة لوحة «كلمتي لوطني»."},{"id":3,"code":"M-03","title":"الانضباط المدرسي وبداية اليوم","period":"الاصطفاف الصباحي","periodKey":"morning","domain":"الانضباط والمهارات التنظيمية","duration":10,"target":"جميع طلاب/طالبات المدرسة","goals":["رفع نسبة الحضور المبكر وتقليل التأخر الصباحي بنسبة ملموسة.","تعويد الطلاب على الانتظام السريع في الطابور والدخول الهادئ للفصول.","بناء ثقافة احترام الوقت منذ اللحظة الأولى لليوم الدراسي."],"steps":["استقبال الطلاب عند البوابة بابتسامة وبطاقات تحفيزية للحضور المبكر.","تقييم صفوف الطابور وفق معايير (الاصطفاف، الهدوء، الزي المدرسي).","الإعلان اليومي عن «الصف الأكثر انضباطاً» وتسليمه راية الانضباط.","متابعة حالات التأخر المتكرر وإشراك الموجه الطلابي في معالجتها."],"tools":"راية الانضباط المدرسي، استمارة تقييم الطابور، بطاقات حضور مبكر.","evidence":"تقرير نسبة الحضور المبكر الأسبوعي + صورة تسليم راية الانضباط."},{"id":4,"code":"M-04","title":"القراءة الصباحية السريعة","period":"الاصطفاف الصباحي","periodKey":"morning","domain":"الثقافة والمهارات اللغوية","duration":15,"target":"جميع طلاب/طالبات المدرسة","goals":["تحفيز عادة القراءة اليومية ورفع طلاقة القراءة الجهرية.","تنمية الثروة اللغوية والقدرة على التلخيص الشفهي الموجز.","إشاعة بيئة مدرسية محبّة للكتاب والمعرفة."],"steps":["توزيع بطاقات قراءة قصيرة (قصة أو معلومة علمية) على ممثلي الفصول.","إتاحة ٥ دقائق للقراءة الصامتة أو الجهرية الموجهة قبل انصراف الطابور.","اختيار ٣ طلاب لتلخيص ما قرؤوه في ٣٠ ثانية أمام زملائهم.","إضافة أسماء المشاركين في لوحة «قرّاء الصباح المتميزون»."],"tools":"بطاقات قراءة مصنّفة، مؤقت زمني، لوحة قرّاء الصباح.","evidence":"نماذج من بطاقات القراءة + سجل عدد المشاركين في التلخيص."},{"id":5,"code":"M-05","title":"رحلة نجاح وطموح","period":"الاصطفاف الصباحي","periodKey":"morning","domain":"الدافعية والتطوير الذاتي","duration":10,"target":"جميع طلاب/طالبات المدرسة","goals":["رفع الدافعية للتعلم وبناء عقلية النمو والمثابرة.","استلهام قصص نجاح واقعية لعلماء ومبدعين سعوديين وعرب.","تشجيع الطالب على تحديد هدف أسبوعي صغير قابل للتحقيق."],"steps":["عرض قصة نجاح ملهمة في دقيقتين تبرز التحدي وكيفية التغلب عليه.","استضافة طالب متفوق أو متحسن دراسياً لذكر سرّ تقدمه لزملائه.","توجيه الطلاب لاختيار هدف شخصي واحد ليومهم الدراسي وترديده.","توثيق قصص التحسن الدراسي في ركن «نجوم التطور»."],"tools":"بطاقات قصص النجاح، ميكروفون، لوحة نجوم التطور.","evidence":"صورة تكريم الطلاب المتحسّنين + توثيق قصة الأسبوع."},{"id":6,"code":"M-06","title":"السلامة المرورية والعبور الآمن","period":"الاصطفاف الصباحي","periodKey":"morning","domain":"الأمن والسلامة المدرسية","duration":10,"target":"جميع طلاب/طالبات المدرسة","goals":["توعية الطلاب بقواعد العبور الآمن عند بوابات المدرسة.","ترسيخ أهمية ربط حزام الأمان والانتظار في المواقع المخصصة.","الحد من السلوكيات الخطرة أثناء الانصراف والركوب."],"steps":["عرض إشارات مرورية مصوّرة وشرح دلالتها بأسلوب بصري مباشر.","توضيح مسار الدخول والخروج الآمن للحافلات والمركبات الخاصة.","إشراك فريق «أصدقاء السلامة» في توجيه زملائهم عند البوابة.","توزيع مطوية تذكيرية رقمية أو ورقية لأولياء الأمور."],"tools":"لوحات إشارات مرورية، سترات فريق السلامة، مكبر صوت.","evidence":"صورة تفعيل فريق السلامة + محضر التوعية المرورية."},{"id":7,"code":"M-07","title":"إفشاء السلام والذوق العام","period":"الاصطفاف الصباحي","periodKey":"morning","domain":"القيم والسلوك الإيجابي","duration":10,"target":"جميع طلاب/طالبات المدرسة","goals":["نشر ثقافة إفشاء السلام والابتسامة واللطف في التعامل اليومي.","تطبيق قواعد الذوق العام في الحديث والاستماع والاصطفاف.","تقوية الألفة والمحبة بين الطلاب ومنسوبي المدرسة."],"steps":["إطلاق تحدي «ابدأ يومك بالسلام والابتسامة» في بداية الطابور.","عرض ٣ عبارات مهذبة للطلب والشكر والاعتذار وتدريب الطلاب عليها.","ملاحظة المعلمين لأكثر الطلاب التزاماً بالذوق العام وتكريمهم.","تعليق بطاقات عبارات الذوق العام في الممرات."],"tools":"ملصقات الذوق العام، بطاقات «سفير اللطف»، الإذاعة.","evidence":"صور الملصقات والتكريم + عدد بطاقات سفير اللطف الممنوحة."},{"id":8,"code":"M-08","title":"بر الوالدين والإحسان للأسرة","period":"الاصطفاف الصباحي","periodKey":"morning","domain":"القيم الإسلامية والأسرية","duration":10,"target":"جميع طلاب/طالبات المدرسة","goals":["استشعار عظم مكانة الوالدين في الإسلام ووجوب الإحسان إليهما.","ترجمة البر إلى أفعال يومية عملية داخل المنزل.","تعزيز التواصل العاطفي الإيجابي بين الطالب وأسرته."],"steps":["تلاوة آيات كريمة عن بر الوالدين وشرح معناها بأسلوب ميسّر.","طرح مبادرة «موقف برّ يومي» يختار فيه الطالب عملاً يسعد والديه.","إتاحة الفرصة للطلاب لكتابة بطاقة شكر قصيرة للوالدين.","متابعة انطباعات أولياء الأمور عبر رسائل الشكر."],"tools":"بطاقات شكر للوالدين، الإذاعة المدرسية.","evidence":"نماذج من بطاقات الشكر + صورة تنفيذ المبادرة."},{"id":9,"code":"M-09","title":"الاحترام والتسامح المدرسي","period":"الاصطفاف الصباحي","periodKey":"morning","domain":"التعايش والسلوك الإيجابي","duration":10,"target":"جميع طلاب/طالبات المدرسة","goals":["تعزيز ثقافة التسامح وقبول الاختلاف وحل الخلافات بالحسنى.","ترسيخ احترام المعلم والزميل والعاملين في المدرسة.","الحد من المشاحنات اللفظية داخل الساحة والممرات."],"steps":["سرد موقف تربوي قصير يبيّن أثر التسامح في إنهاء الخلافات.","تدريب الطلاب على خطوات «الاعتذار الراقي» عند الخطأ.","تفعيل ميثاق الاحترام المتبادل وترديده جماعياً في الطابور.","إبراز مواقف التسامح الإيجابية وتقدير أصحابها."],"tools":"ميثاق الاحترام المدرسي، الإذاعة المدرسية.","evidence":"توثيق الميثاق + مؤشر انخفاض المخالفات السلوكية الأسبوعية."},{"id":10,"code":"M-10","title":"مدرستي نظيفة وبيئتي أجمل","period":"الاصطفاف الصباحي","periodKey":"morning","domain":"البيئة والاستدامة","duration":10,"target":"جميع طلاب/طالبات المدرسة","goals":["غرس المسؤولية الفردية تجاه نظافة الفصل والساحة المدرسية.","توعية الطلاب بأهمية الحفاظ على البيئة المدرسية والمزروعات.","تحفيز التنافس الإيجابي بين الفصول على جائزة النظافة."],"steps":["إطلاق حملة «فصلي عنواني» وشرح معايير التقييم اليومي.","تخصيص دقيقتين لمتابعة نظافة الساحة قبل الدخول للفصول.","تعيين «سفير البيئة» في كل صف لمتابعة الترتيب وتفقد الحاويات.","إعلان الصف الفائز بدرع النظافة في نهاية الأسبوع."],"tools":"درع النظافة، استمارة تقييم الفصول، شارات سفراء البيئة.","evidence":"صورة الصف الفائز بدرع النظافة + كشف التقييم الأسبوعي."},{"id":11,"code":"M-11","title":"أذكار الصباح وتحصين اليوم","period":"الاصطفاف الصباحي","periodKey":"morning","domain":"التربية الإسلامية والروحانية","duration":10,"target":"جميع طلاب/طالبات المدرسة","goals":["تعويد الطلاب على المداومة على أذكار الصباح المختصرة.","ربط الذكر بالطاقة الإيجابية والطمأنينة النفسية مع بداية اليوم.","تصحيح نطق الأذكار المأثورة وفهم معانيها البسيطة."],"steps":["ترديد ٣ أذكار صباحية مأثورة جماعياً بإلقاء واضح وهادئ.","بيان معنى ذكر واحد منها في دقيقة لتقريبه لأذهان الطلاب.","توزيع بطاقة جيب لأذكار الصباح على الصفوف الأولية.","تشجيع الطلاب على ترديدها مع أسرهم قبل الخروج للمدرسة."],"tools":"بطاقات أذكار الصباح، الإذاعة المدرسية.","evidence":"صورة الترديد الجماعي + نماذج بطاقات الأذكار."},{"id":12,"code":"M-12","title":"بيئة آمنة بلا تنمّر","period":"الاصطفاف الصباحي","periodKey":"morning","domain":"الأمن النفسي والحماية","duration":15,"target":"جميع طلاب/طالبات المدرسة","goals":["توضيح مفهوم التنمّر وأشكاله (اللفظي، الجسدي، الإلكتروني).","تمكين الطالب من خطوات الإبلاغ الآمن وطلب المساندة.","تحويل المتفرج الصامت إلى صديق مساند يدافع بالخير."],"steps":["تقديم كلمة توجيهية من الموجه الطلابي حول مخاطر التنمّر وأثره.","عرض سيناريو قصير لكيفية التصرف السليم عند رؤية موقف تنمّر.","التعريف بقنوات الإبلاغ السرية والمباشرة لدى الموجه الطلابي.","ترديد شعار «معاً لمدرسة آمنة ومتحابة» ورفع بطاقات الدعم."],"tools":"لوحات توعوية، صندوق البلاغات الآمن، الإذاعة.","evidence":"صورة الفعالية التوعوية + تقرير الموجه الطلابي."},{"id":13,"code":"M-13","title":"التميز الدراسي وعادات المتفوقين","period":"الاصطفاف الصباحي","periodKey":"morning","domain":"التحصيل والتفوق الدراسي","duration":10,"target":"جميع طلاب/طالبات المدرسة","goals":["تعريف الطلاب بأهم عادات المذاكرة الذكية والاستعداد للاختبارات.","الاحتفاء بالمتفوقين والمتحسنين دراسياً لتحفيز أقرانهم.","ربط الاجتهاد اليومي بالنتائج الفصلية والاختبارات المعيارية."],"steps":["تقديم «نصيحة مذاكرة في ٦٠ ثانية» (التلخيص، الخرائط الذهنية، النوم المبكر).","تكريم أسبوعي للطلاب المتميزين في الواجبات والمشاركة الصفية.","طرح تحدي «درجة أعلى هذا الأسبوع» لكل صف.","توثيق أسماء المكرمين في لوحة الشرف المدرسية."],"tools":"شهادات شكر مصغرة، لوحة الشرف، الإذاعة.","evidence":"صور التكريم الصباحي + كشف المكرمين."},{"id":14,"code":"M-14","title":"قدوات وطنية وتاريخية","period":"الاصطفاف الصباحي","periodKey":"morning","domain":"الهوية الوطنية والثقافة","duration":15,"target":"جميع طلاب/طالبات المدرسة","goals":["تعريف الطلاب بشخصيات سعودية وإسلامية مؤثرة في العلم والبناء.","استخلاص القيم القيادية والإنسانية من سير القدوات.","بناء طموح إيجابي يربط الطالب بمستقبل وطنه."],"steps":["اختيار شخصية أسبوعية (عالم، رائد فضاء، قائد، مبدع) وعرض نبذة عنها.","استعراض ٣ صفات صنعت نجاح هذه الشخصية بأسلوب قصصي مشوّق.","طرح مسابقة سؤال الصباح حول الشخصية وتكريم الفائزين.","وضع بطاقة تعريفية بالشخصية في لوحة «قدوتنا»."],"tools":"بطاقات السير الذاتية، لوحة قدوتنا، جوائز رمزية.","evidence":"صورة اللوحة التعريفية + توثيق المسابقة الصباحية."},{"id":15,"code":"M-15","title":"ترشيد استهلاك الماء والكهرباء","period":"الاصطفاف الصباحي","periodKey":"morning","domain":"البيئة والاستدامة","duration":10,"target":"جميع طلاب/طالبات المدرسة","goals":["تنمية الوعي بأهمية المحافظة على نعمتي الماء والطاقة.","تطبيق سلوكيات الترشيد اليومية في دورات المياه والفصول.","ربط الترشيد بالتوجيه الإسلامي ومستهدفات الاستدامة الوطنية."],"steps":["تقديم معلومة رقمية مبسطة حول كمية الماء المهدرة عند ترك الصنبور مفتوحاً.","تكليف «حراس الطاقة» في كل صف بالتأكد من إطفاء الأنوار والمكيفات عند الخروج.","وضع ملصقات تذكيرية لطيفة عند المغاسل ومفاتيح الإضاءة.","متابعة التزام الفصول والإشادة بالأفضل أسبوعياً."],"tools":"ملصقات الترشيد، شارات حراس الطاقة.","evidence":"صور الملصقات الميدانية + تقرير متابعة الفصول."},{"id":16,"code":"M-16","title":"الحوار الهادف وآداب الاستماع","period":"الاصطفاف الصباحي","periodKey":"morning","domain":"المهارات الاجتماعية والتواصل","duration":10,"target":"جميع طلاب/طالبات المدرسة","goals":["إكساب الطلاب مهارة الإنصات الجيد وعدم مقاطعة المتحدث.","التدريب على التعبير عن الرأي بأدب ووضوح وثقة.","تعزيز ثقافة الحوار البنّاء داخل الصف وخارجه."],"steps":["إجراء حوار ثنائي نموذجي قصير أمام الطابور حول موضوع مدرسي.","استنباط قواعد الحوار الناجح (الإنصات، خفض الصوت، احترام الرأي).","إشراك الطلاب في تقييم الحوار وذكر أبرز ما أعجبهم.","تعميم قواعد الحوار في الفصول خلال الحصص."],"tools":"بطاقة قواعد الحوار، ميكروفونان للإذاعة.","evidence":"صورة الحوار الصباحي + ملخص القواعد المعتمدة."},{"id":17,"code":"M-17","title":"الأمانة والصدق في القول والعمل","period":"الاصطفاف الصباحي","periodKey":"morning","domain":"القيم والسلوك الإيجابي","duration":10,"target":"جميع طلاب/طالبات المدرسة","goals":["ترسيخ قيمة الأمانة العلمية والعملية وتسليم المفقودات.","غرس الصدق كمنهج حياة في المدرسة والبيت.","تعزيز الثقة المتبادلة داخل المجتمع المدرسي."],"steps":["عرض قصة نبوية قصيرة حول الأمانة والصدق وأثرهما في البركة.","تفعيل «ركن الأمانات والمفقودات» والتعريف بآلية تسليم أي مفقود.","تكريم كل طالب سلّم مفقوداً أو أظهر أمانة لافتة أمام زملائه.","توجيه رسالة تحفيزية حول الأمانة في أداء الواجبات والاختبارات."],"tools":"صندوق الأمانات، شهادات تقدير «الأمين الصادق».","evidence":"سجل تسليم المفقودات + صور تكريم الطلاب الأمناء."},{"id":18,"code":"M-18","title":"التعاون والعمل الجماعي","period":"الاصطفاف الصباحي","periodKey":"morning","domain":"المهارات الحياتية والقيادة","duration":10,"target":"جميع طلاب/طالبات المدرسة","goals":["تقدير قيمة العمل بروح الفريق لتحقيق أهداف مشتركة.","توزيع الأدوار والمسؤوليات بعدالة داخل المجموعات الطلابية.","دعم الطلاب ذوي الحاجة للمساندة بروح أخوية."],"steps":["طرح مثال عملي يوضح الفرق بين العمل الفردي والعمل الجماعي المنظّم.","تكليف كل صف بمهمة تعاونية صغيرة (ترتيب المكتبة الصفية أو تزيين اللوحة).","إشادة صباحية بأكثر المجموعات تعاوناً وتكاملاً.","توثيق إنجازات الفرق الصفية في لوحة النشاط."],"tools":"بطاقات مهام الفرق، لوحة إنجازات التعاون.","evidence":"صور المهام التعاونية + كشف الفرق المتميزة."},{"id":19,"code":"M-19","title":"التخطيط اليومي وترتيب الأولويات","period":"الاصطفاف الصباحي","periodKey":"morning","domain":"المهارات التنظيمية والتفكير","duration":10,"target":"جميع طلاب/طالبات المدرسة","goals":["تعليم الطالب كيفية كتابة ٣ مهام أساسية ليومه الدراسي.","تنمية الوعي بتقديم الأهم على المهم في المذاكرة والواجبات.","تقليل التشتت والنسيان عبر أدوات تخطيط بسيطة."],"steps":["شرح قاعدة «المهام الثلاث الذهبية» في بداية اليوم الدراسي.","عرض نموذج لجدول يومي بسيط يوازن بين الدراسة والراحة والهواية.","توزيع بطاقة «خطتي اليومية» على الفصول للتجربة لمدة أسبوع.","مراجعة نتائج التجربة مع الطلاب وتكريم الملتزمين."],"tools":"بطاقة خطتي اليومية، الإذاعة المدرسية.","evidence":"نماذج من بطاقات الطلاب المعبّأة + صورة العرض."},{"id":20,"code":"M-20","title":"لغة الضاد وفصاحة اللسان","period":"الاصطفاف الصباحي","periodKey":"morning","domain":"الثقافة والمهارات اللغوية","duration":15,"target":"جميع طلاب/طالبات المدرسة","goals":["تعزيز الاعتزاز باللغة العربية الفصحى وجمالياتها.","تصحيح الأخطاء اللغوية الشائعة بأسلوب لطيف ومحبّب.","تشجيع الإلقاء الفصيح للشعر والحكم العربية."],"steps":["فقرة «قل ولا تقل» لتصحيح تعبير شائع في دقيقة واحدة.","إلقاء أبيات شعرية فصيحة أو حكمة عربية من أحد الطلاب الموهوبين.","طرح لغز لغوي سريع حول معنى مفردة عربية أصيلة.","إعلان «فصيح الأسبوع» من الطلاب المشاركين."],"tools":"بطاقات «قل ولا تقل»، ميكروفون، لوحة لغة الضاد.","evidence":"صورة الإلقاء الصباحي + أرشيف بطاقات الفصحى."},{"id":21,"code":"B-01","title":"صحتي مسؤوليتي","period":"الاستراحات والفسح","periodKey":"break","domain":"الصحة واللياقة المدرسية","duration":15,"target":"طلاب وطالبات المدرسة (بالتناوب)","goals":["رفع الوعي الصحي بالعادات اليومية السليمة (النوم، النظافة، شرب الماء).","تمكين الطالب من متابعة مؤشراته الصحية الأساسية بوعي.","تعزيز دور الموجه الصحي والعيادة المدرسية في الوقاية."],"steps":["تجهيز ركن «صحتي مسؤوليتي» في الفناء خلال وقت الفسحة.","تقديم إرشادات عملية حول غسل اليدين الصحيح وشرب كمية كافية من الماء.","إجراء مسابقة سريعة (صح أم خطأ) حول العادات الصحية اليومية.","توزيع ملصقات تحفيزية على المشاركين وتوثيق الحضور."],"tools":"لوحات إرشادية صحية، بطاقات مسابقة، ركن الموجه الصحي.","evidence":"صور تفاعل الطلاب في الركن الصحي + عدد المستفيدين."},{"id":22,"code":"B-02","title":"التغذية الصحية ووجبتي المتوازنة","period":"الاستراحات والفسح","periodKey":"break","domain":"الصحة واللياقة المدرسية","duration":15,"target":"جميع طلاب/طالبات المدرسة","goals":["التفريق بين الغذاء الصحي المتوازن والأطعمة عالية السكر والدهون.","تشجيع إحضار وجبة إفطار منزلية صحية (تمر، حليب، فواكه، خبز بر).","بناء سلوك شرائي واعٍ عند المقصف المدرسي."],"steps":["عرض نموذج بصري لطبق الغذاء الصحي المتوازن في ساحة الإفطار.","تنظيم مسابقة «أفضل وجبة صحية» وتفقد وجبات الطلاب المتطوعين.","شرح أضرار المشروبات الغازية والسكريات المصنّعة بأسلوب مقنع.","منح نجوم «بطل التغذية» للطلاب الملتزمين بالوجبة الصحية."],"tools":"مجسم أو لوحة الطبق الصحي، بطاقات «بطل التغذية».","evidence":"صور نماذج الوجبات الصحية + كشف الفائزين."},{"id":23,"code":"B-03","title":"النشاط البدني الحركي الممتع","period":"الاستراحات والفسح","periodKey":"break","domain":"الرياضة واللياقة البدنية","duration":20,"target":"الصفوف المستهدفة وفق جدول الفسحة","goals":["تفريغ الطاقة الحركية للطلاب بطريقة منظمة وآمنة.","تنمية اللياقة البدنية والتوازن والروح الرياضية.","تقليل السلوكيات العشوائية أثناء الفسحة عبر ألعاب هادفة."],"steps":["تخطيط محطات حركية آمنة في الملعب (تتابع، تصويب، قفز بالحواجز المنخفضة).","تقسيم المشاركين إلى فرق متكافئة بإشراف معلم التربية البدنية.","تنفيذ جولات سريعة لمدة ١٥ دقيقة مع تطبيق قواعد اللعب النظيف.","إجراء تمارين تهدئة بسيطة وتكريم الفريق الأكثر التزاماً بالروح الرياضية."],"tools":"أقماع رياضية، كرات خفيفة، صافرة، ساعة إيقاف.","evidence":"صور المحطات الحركية + عدد الفرق والطلاب المشاركين."},{"id":24,"code":"B-04","title":"مهارات المستقبل والتقنية الذكية","period":"الاستراحات والفسح","periodKey":"break","domain":"المهارات الرقمية والمستقبلية","duration":20,"target":"طلاب الصفوف العليا / المتوسطة / الثانوية","goals":["تعريف الطلاب بمفاهيم الذكاء الاصطناعي والبرمجة المبسطة.","تنمية التفكير المنطقي وحل المشكلات التقنية بأسلوب تفاعلي.","توجيه استخدام التقنية نحو الإبداع والتعلم المفيد."],"steps":["تنظيم ركن «مبرمج المستقبل» في مصادر التعلم أو الساحة المظللة.","تقديم تحدي ألغاز برمجية ورقية أو عبر أجهزة لوحية (تفكير خوارزمي).","مناقشة تطبيقات نافعة للتقنية في الدراسة والحياة اليومية.","تسجيل الطلاب المهتمين للانضمام لنادي التقنية المدرسي."],"tools":"بطاقات ألغاز برمجية، جهاز عرض أو أجهزة لوحية.","evidence":"صور التحدي التقني + قائمة الطلاب المسجلين."},{"id":25,"code":"B-05","title":"الأمن السيبراني وحماية الحسابات","period":"الاستراحات والفسح","periodKey":"break","domain":"المهارات الرقمية والمستقبلية","duration":15,"target":"جميع طلاب/طالبات المدرسة","goals":["توعية الطلاب بكيفية إنشاء كلمة مرور قوية وعدم مشاركتها.","التعريف بمخاطر الروابط المجهولة والتواصل مع الغرباء في الألعاب.","تعزيز السلوك الرقمي الآمن والمسؤول."],"steps":["توزيع بطاقات «مواقف رقمية» ومناقشة التصرف الصحيح لكل موقف.","شرح قاعدة (لا تشارك بياناتك، لا تضغط رابطاً مجهولاً، استشر والديك).","إجراء اختبار قصير من ٥ أسئلة حول الأمان الإلكتروني.","منح شارة «المواطن الرقمي الواعي» لمن يجيب إجابات صحيحة."],"tools":"بطاقات مواقف سيبرانية، لوحة قواعد الأمان الرقمي.","evidence":"صور النشاط التفاعلي + نسبة الإجابات الصحيحة في الاختبار."},{"id":26,"code":"B-06","title":"الإسعافات الأولية المبسطة","period":"الاستراحات والفسح","periodKey":"break","domain":"الأمن والسلامة والوعي الصحي","duration":20,"target":"طلاب الصفوف العليا وفريق الكشافة/الصحة","goals":["تعريف الطلاب بمحتويات حقيبة الإسعافات الأولية واستخداماتها.","التدريب العملي المبسط على التصرف عند الرعاف والجروح السطحية.","ترسيخ أهمية استدعاء البالغين أو الاتصال بالهلال الأحمر (٩٩٧)."],"steps":["استعراض حقيبة الإسعافات الأولية وشرح دور كل أداة أساسية.","تطبيق عملي أمام الطلاب لكيفية إيقاف الرعاف وتنظيف الجرح البسيط.","تذكير بأرقام الطوارئ الوطنية (٩١١ / ٩٩٧) واختبار حفظها.","مشاركة الطلاب في محاكاة سريعة بإشراف الموجه الصحي."],"tools":"حقيبة إسعافات أولية، لوحة أرقام الطوارئ، قفازات وشاش للتدريب.","evidence":"صور التطبيق العملي + كشف حضور الورشة."},{"id":27,"code":"B-07","title":"التطوع المدرسي والمبادرات الطلابية","period":"الاستراحات والفسح","periodKey":"break","domain":"العمل التطوعي وخدمة المجتمع","duration":20,"target":"الطلاب المتطوعون وجميع الصفوف","goals":["غرس حب العطاء والمبادرة التطوعية المنظمة داخل المدرسة.","تفعيل مبادرات صغيرة ذات أثر ملموس (تنظيم المصلى، مساعدة الصغار، سقيا).","توثيق الساعات والمشاركات التطوعية لتحفيز الطلاب."],"steps":["فتح ركن «بادر وتطوع» لتسجيل أفكار ومبادرات الطلاب خلال الفسحة.","تنفيذ مبادرة فورية (تنظيم رفوف المكتبة أو توزيع عبوات ماء باردة).","توثيق مشاركة كل طالب في بطاقة التطوع المدرسي.","إشادة بجهود المتطوعين وعرض أثر مبادرتهم."],"tools":"سجل المبادرات التطوعية، شارات التطوع، أدوات المبادرة.","evidence":"صور تنفيذ المبادرة + سجل أسماء المتطوعين."},{"id":28,"code":"B-08","title":"الموهبة والابتكار الطلابي","period":"الاستراحات والفسح","periodKey":"break","domain":"الموهبة والإبداع","duration":20,"target":"الطلاب الموهوبون والراغبون في الابتكار","goals":["اكتشاف الميول الإبداعية والابتكارية لدى الطلاب في بيئة غير تقليدية.","تحفيز التفكير الإبداعي لإيجاد حلول ذكية لمشكلات يومية.","توفير منصة عرض لأفكار واختراعات الطلاب الصغيرة."],"steps":["طرح تحدي «ابتكر حلاً في ١٠ دقائق» لمشكلة مدرسية أو منزلية.","توفير أوراق رسم ومواد خام بسيطة لتصميم نموذج أولي للفكرة.","عرض أفضل ٣ أفكار ومناقشة قابليتها للتطوير.","ترشيح المتميزين لبرامج الموهوبين والمسابقات العلمية."],"tools":"أوراق تخطيط، مواد خام بسيطة، لوحة «أفكار مبتكرة».","evidence":"صور النماذج الأولية + قائمة الأفكار المرشّحة."},{"id":29,"code":"B-09","title":"المسرح المدرسي المصغّر","period":"الاستراحات والفسح","periodKey":"break","domain":"الفنون والثقافة والتعبير","duration":20,"target":"جميع طلاب/طالبات المدرسة","goals":["تنمية الثقة بالنفس ومهارة التمثيل والتعبير الصوتي والجسدي.","تقديم رسائل تربوية واجتماعية مؤثرة بأسلوب درامي ممتع.","اكتشاف المواهب المسرحية وتطويرها."],"steps":["تقديم مشهد تمثيلي قصير (٥–٧ دقائق) من إعداد فريق المسرح المدرسي.","فتح حوار سريع مع الجمهور الطلابي حول الرسالة المستفادة من المشهد.","إتاحة فقرة ارتجال قصيرة للطلاب الراغبين بالتجربة.","تكريم أعضاء الفريق وتوثيق العرض."],"tools":"مساحة عرض مفتوحة، ميكروفونات لاسلكية، إكسسوارات بسيطة.","evidence":"صور العرض المسرحي + تقييم تفاعل الحضور."},{"id":30,"code":"B-10","title":"الرسم والتعبير الفني الحر","period":"الاستراحات والفسح","periodKey":"break","domain":"الفنون والإبداع البصري","duration":20,"target":"الطلاب المهتمون بالرسم والفنون","goals":["تنمية الذائقة الجمالية ومهارات الرسم والتلوين.","إتاحة مساحة آمنة للتعبير عن المشاعر والأفكار بالفن.","إثراء المعرض الفني المدرسي بإنتاجات طلابية أصلية."],"steps":["تخصيص طاولات رسم في الساحة تحت عنوان أسبوعي (وطني، الطبيعة، حلمي).","توفير أوراق رسم وألوان خشبية ومائية بإشراف معلم التربية الفنية.","متابعة أعمال الطلاب وتقديم توجيهات فنية مشجعة.","عرض اللوحات المنجزة في ركن المعرض المصغّر."],"tools":"أوراق رسم، ألوان، حوامل عرض صغيرة.","evidence":"صور المعرض المصغّر + عدد اللوحات المشاركة."},{"id":31,"code":"B-11","title":"جماليات الخط العربي","period":"الاستراحات والفسح","periodKey":"break","domain":"الثقافة والفنون العربية","duration":20,"target":"جميع المراحل الدراسية","goals":["تحسين جودة الخط اليدوي وإتقان قواعد خط النسخ والرقعة.","تعميق الارتباط بالتراث العربي الأصيل وفن الخط.","اكتشاف الخطاطين الموهوبين وتشجيعهم."],"steps":["توزيع كراسات تدريب مبسطة لنماذج حروف وعبارات قصيرة بخط النسخ.","شرح قاعدتين أساسيتين للكتابة الجميلة (الاستقرار على السطر، التناسق).","كتابة الطلاب لحكمة الأسبوع وتقييم أجمل ٥ مشاركات.","تعليق الأعمال الفائزة في لوحة «ريشة خطاط»."],"tools":"أقلام خط عربي، أوراق مسطرة، نماذج تدريبية.","evidence":"نماذج مصورة من كتابات الطلاب + لوحة الفائزين."},{"id":32,"code":"B-12","title":"المسابقات الثقافية السريعة","period":"الاستراحات والفسح","periodKey":"break","domain":"الثقافة والمعرفة العامة","duration":15,"target":"فرق ممثلة للفصول الدراسية","goals":["إثراء الحصيلة المعرفية للطلاب في الدين والتاريخ والعلوم والوطن.","تعزيز روح التنافس الشريف والعمل ضمن فريق.","استثمار وقت الفسحة بنشاط ذهني جاذب وممتع."],"steps":["تقسيم المتنافسين إلى فريقين أو أربعة فرق أمام الجمهور الطلابي.","طرح ٣ جولات من الأسئلة المتنوعة (معلومات عامة، علوم، تاريخ وطني).","احتساب النقاط علنياً على لوحة النتائج وسط تشجيع الزملاء.","تكريم الفريق الفائز وتقديم جوائز تحفيزية رمزية."],"tools":"بنك أسئلة ثقافية، جرس مسابقات، لوحة نقاط، جوائز.","evidence":"صور المسابقة + كشف النتائج والفرق المشاركة."},{"id":33,"code":"B-13","title":"الألعاب الذهنية والرياضيات الممتعة","period":"الاستراحات والفسح","periodKey":"break","domain":"التفكير المنطقي والرياضيات","duration":20,"target":"جميع طلاب/طالبات المدرسة","goals":["كسر رهبة الرياضيات وتقديمها بصورة ألعاب وألغاز مشوّقة.","تنمية الحساب الذهني السريع والتركيز والتفكير الاستراتيجي.","تعزيز مهارة الصبر والمحاولة حتى الوصول للحل."],"steps":["تجهيز طاولات ألعاب ذهنية (سودوكو مبسطة، مكعب روبيك، شطرنج، بطاقات حساب).","شرح قواعد كل لعبة في دقيقتين وتنظيم جولات تحدٍ ثنائية.","متابعة أداء الطلاب وتقديم تلميحات عند الحاجة.","تسجيل أصحاب الأرقام القياسية في لوحة «أبطال الذكاء»."],"tools":"ألعاب ذهنية متنوعة، بطاقات ألغاز رياضية، مؤقت.","evidence":"صور طاولات الألعاب الذهنية + قائمة الأبطال."},{"id":34,"code":"B-14","title":"التجارب العلمية السريعة","period":"الاستراحات والفسح","periodKey":"break","domain":"العلوم والاستكشاف (STEM)","duration":20,"target":"الطلاب المهتمون بالعلوم والتجارب","goals":["إثارة الفضول العلمي وربط المفاهيم الدراسية بالواقع المشاهد.","تنمية مهارات الملاحظة والاستنتاج والتفسير العلمي.","تطبيق قواعد السلامة أثناء إجراء التجارب البسيطة."],"steps":["إجراء تجربة علمية آمنة وسريعة (مثل الكثافة، المغناطيسية، تفاعل الخل وبيكربونات الصوديوم).","سؤال الطلاب عن توقعاتهم قبل التجربة لتنشيط التفكير العلمي.","تفسير الظاهرة العلمية بلغة مبسطة وواضحة بعد المشاهدة.","إشراك طالبين في إعادة الخطوة الآمنة تحت إشراف معلم العلوم."],"tools":"أدوات تجارب آمنة، قفازات ونظارات واقية، طاولة عرض.","evidence":"صور التجربة وتفاعل الطلاب + بطاقة التفسير العلمي."},{"id":35,"code":"B-15","title":"ريادة الأعمال الصغيرة (التاجر الصغير)","period":"الاستراحات والفسح","periodKey":"break","domain":"المهارات الاقتصادية والريادية","duration":20,"target":"طلاب الصفوف العليا / المتوسطة / الثانوية","goals":["تنمية الفكر الريادي ومهارات التخطيط والعرض والتسويق المبسط.","تعريف الطالب بمفاهيم التكلفة والربح والادخار والإنفاق المتوازن.","تشجيع الابتكار في تقديم منتجات أو خدمات طلابية نافعة."],"steps":["إقامة ورشة مصغّرة لتصميم «فكرة مشروع صغير» في ورقة عمل واحدة.","مناقشة كيف نختار فكرة تخدم حاجة حقيقية وكيف نسعّرها بعدل.","تقديم عرض تسويقي (Pitch) لمدة دقيقة لكل مجموعة.","اختيار الفكرة الأكثر إبداعاً وواقعية وتشجيع أصحابها."],"tools":"نموذج خطة مشروع مبسط، أقلام، لوحة عرض الأفكار.","evidence":"نماذج خطط المشاريع + صور العروض الطلابية."},{"id":36,"code":"B-16","title":"الوعي المالي والادخار المبكر","period":"الاستراحات والفسح","periodKey":"break","domain":"المهارات الاقتصادية والحياتية","duration":15,"target":"جميع طلاب/طالبات المدرسة","goals":["التفريق بين الحاجات الأساسية والرغبات الكمالية.","تعويد الطالب على ادخار جزء من مصروفه اليومي لهدف مستقبلي.","الحد من الإسراف والتبذير في المصروف الشخصي."],"steps":["تقديم لعبة «مصروفي الذكي» لتقسيم مبلغ افتراضي بين الإنفاق والادخار والصدقة.","مناقشة مواقف شرائية يومية واختيار القرار المالي الأفضل.","تشجيع الطلاب على اقتناء حصالة ووضع هدف ادخاري شهري.","توزيع بطاقة متابعة الادخار لمتابعتها مع الأسرة."],"tools":"بطاقات لعبة مصروفي الذكي، بطاقة خطة الادخار.","evidence":"صور النشاط التفاعلي + عدد البطاقات الموزعة."},{"id":37,"code":"B-17","title":"جودة الحياة والرفاه النفسي","period":"الاستراحات والفسح","periodKey":"break","domain":"الصحة النفسية وجودة الحياة","duration":15,"target":"جميع طلاب/طالبات المدرسة","goals":["إكساب الطلاب مهارات بسيطة للتعامل مع التوتر وضغط الاختبارات.","تعزيز الامتنان والتفكير الإيجابي والهوايات المفيدة.","خلق أجواء مدرسية مبهجة ترفع رضا الطالب وانتماءه."],"steps":["إطلاق لوحة «شجرة الامتنان» ليكتب الطلاب نعمة يشكرون الله عليها.","تطبيق تمرين تنفس هادئ لمدة دقيقتين لتجديد النشاط الذهني.","مناقشة هوايات نافعة ترفع جودة اليوم بعيداً عن الشاشات.","عرض أبرز عبارات الامتنان الإيجابية في ساحة المدرسة."],"tools":"لوحة شجرة الامتنان، أوراق لاصقة ملونة، أقلام.","evidence":"صورة شجرة الامتنان المكتملة + عدد المشاركات."},{"id":38,"code":"B-18","title":"المحافظة على الممتلكات المدرسية","period":"الاستراحات والفسح","periodKey":"break","domain":"المسؤولية والمواطنة","duration":15,"target":"جميع طلاب/طالبات المدرسة","goals":["ترسيخ الوعي بأن المدرسة بيتنا الثاني وممتلكاتها أمانة مشتركة.","الحد من الكتابة على الطاولات والجدران أو إتلاف المرافق.","إشراك الطلاب في مبادرات العناية بالمقاعد والكتب المدرسية."],"steps":["جولة تفقدية توعوية بمشاركة قادة الفصول لرصد حالة المقاعد والمرافق.","تفعيل حملة «طاولتي نظيفة وكتابي سليم» لتغليف الكتب وتنظيف الطاولات.","توقيع تعهد رمزي بالحفاظ على مرافق المدرسة ومواردها.","تكريم الصف الأكثر حفاظاً على أثاثه وممتلكاته."],"tools":"أدوات تنظيف بسيطة، استمارة تقييم المرافق، بطاقة تعهد.","evidence":"صور قبل وبعد العناية بالفصل + كشف تقييم الفصول."},{"id":39,"code":"B-19","title":"إعادة التدوير والإبداع البيئي","period":"الاستراحات والفسح","periodKey":"break","domain":"البيئة والاستدامة","duration":20,"target":"الطلاب المهتمون بالبيئة والأعمال اليدوية","goals":["توعية الطلاب بمفهوم فرز النفايات وإعادة التدوير.","تحويل خامات مستهلكة (ورق، كرتون، عبوات) إلى أدوات مفيدة.","تنمية الحس البيئي والإبداع اليدوي معاً."],"steps":["شرح سريع لمبدأ الـ 3R (التقليل، إعادة الاستخدام، إعادة التدوير).","تنظيم ورشة عملية لصنع مقلمة أو منظم مكتبي من خامات معاد تدويرها.","تفعيل حاويات الفرز (ورق / بلاستيك) في ساحة المدرسة.","عرض المنتجات الطلابية في ركن «صديق البيئة»."],"tools":"خامات نظيفة قابلة للتدوير، مقصات آمنة، لاصق، حاويات فرز.","evidence":"صور المنتجات المعاد تدويرها + تفعيل حاويات الفرز."},{"id":40,"code":"B-20","title":"نادي التحدث بالإنجليزية (English Corner)","period":"الاستراحات والفسح","periodKey":"break","domain":"اللغات ومهارات التواصل","duration":15,"target":"الطلاب الراغبون بتطوير لغتهم الإنجليزية","goals":["كسر حاجز الخجل عند التحدث باللغة الإنجليزية في مواقف يومية.","إثراء المفردات الوظيفية البسيطة (التعارف، التسوق، المدرسة).","تحفيز الممارسة العملية للغة في جو مرح وغير رسمي."],"steps":["تجهيز ركن «English Corner» بإشراف معلم اللغة الإنجليزية.","تطبيق محادثات قصيرة ثنائية عبر بطاقات حوار يومي.","تنفيذ لعبة «خمّن الكلمة» بمفردات مناسبة للمرحلة الدراسية.","منح بطاقات تميز للمشاركين الأكثر جرأة وتفاعلاً."],"tools":"بطاقات محادثة إنجليزية، لوحة مفردات الأسبوع.","evidence":"صور الركن اللغوي + عدد الطلاب المشاركين."},{"id":41,"code":"B-21","title":"مهارات الإلقاء والخطابة","period":"الاستراحات والفسح","periodKey":"break","domain":"التواصل والقيادة الطلابية","duration":15,"target":"الطلاب الموهوبون والراغبون بتنمية الإلقاء","goals":["تنمية الجرأة الأدبية والوقوف الواثق أمام الجمهور.","إتقان أساسيات التنغيم الصوتي ولغة الجسد والتواصل البصري.","إعداد مقدمين ومذيعين متميزين لبرامج المدرسة."],"steps":["تقديم تدريب سريع (٣ دقائق) على الوقفة الصحيحة وتوزيع النظرات.","إتاحة الميكروفون لكل متدرب لإلقاء فقرة قصيرة (٤٥ ثانية).","تقديم تغذية راجعة إيجابية ومشجعة من المشرف والزملاء.","ترشيح المتميزين للمشاركة في الإذاعة والمحافل المدرسية."],"tools":"ميكروفون، نصوص إلقاء قصيرة، بطاقة تقييم الأداء.","evidence":"صور التدريب العملي + قائمة المذيعين المرشحين."},{"id":42,"code":"B-22","title":"مبادرة الصديق المساند","period":"الاستراحات والفسح","periodKey":"break","domain":"التكافل الاجتماعي والأمن النفسي","duration":15,"target":"الطلاب المستجدون وفريق الصديق المساند","goals":["دمج الطلاب المستجدين والخجولين في الأنشطة المدرسية بسلاسة.","تعزيز روح الأخوّة والمساندة الإيجابية بين الأقران.","الحد من العزلة الاجتماعية داخل المدرسة."],"steps":["لقاء تعارفي ودي بين فريق «الصديق المساند» والطلاب المستجدين.","تنظيم نشاط تعارف بسيط ومشاركة وجبة الفسحة أو لعبة خفيفة.","تعريف الطلاب بمرافق المدرسة ومواقع الدعم والمساعدة.","متابعة الموجه الطلابي لانطباعات الطلاب وتوثيق الأثر."],"tools":"شارات الصديق المساند، بطاقات تعارف، مساحة جلوس ودية.","evidence":"صورة اللقاء التعارفي + تقرير الموجه الطلابي."},{"id":43,"code":"B-23","title":"السلامة الرقمية وتوازن الشاشات","period":"الاستراحات والفسح","periodKey":"break","domain":"الوعي الرقمي والصحة","duration":15,"target":"جميع طلاب/طالبات المدرسة","goals":["توعية الطلاب بأثر الإفراط في الألعاب والشاشات على النوم والتحصيل.","بناء اتفاق شخصي متوازن لوقت الاستخدام الرقمي اليومي.","توجيه الطلاب نحو المحتوى التعليمي والترفيهي الآمن."],"steps":["استبيان سريع برفع الأيدي حول ساعات استخدام الأجهزة يومياً.","عرض بدائل ممتعة (الرياضة، القراءة، اللعب الجماعي) لملء وقت الفراغ.","مساعدة كل طالب على رسم «ساعة التوازن اليومي» الخاصة به.","توزيع نصائح مختصرة لحماية العين والنوم المبكر."],"tools":"بطاقة ساعة التوازن، لوحة نصائح السلامة الرقمية.","evidence":"نماذج بطاقات الطلاب + صور النشاط."},{"id":44,"code":"B-24","title":"إدارة الوقت والمذاكرة الذكية","period":"الاستراحات والفسح","periodKey":"break","domain":"المهارات الدراسية والتنظيم","duration":15,"target":"طلاب الصفوف العليا / المتوسطة / الثانوية","goals":["تعريف الطلاب بتقنية البومودورو (٢٥ دقيقة مذاكرة + ٥ دقائق راحة).","تدريب الطلاب على إعداد جدول مراجعة أسبوعي واقعي.","تقليل التسويف وتراكم الدروس قبل الاختبارات."],"steps":["شرح مبسط لمضيعات الوقت اليومية وكيفية تجنبها.","تطبيق عملي لكتابة جدول مذاكرة لأيام الأسبوع الخمسة.","مشاركة الطلاب لتجاربهم الناجحة في تنظيم الوقت.","توزيع قالب جدول مذاكرة أسبوعي جاهز للتعبئة."],"tools":"قوالب جدول المذاكرة، مؤقت، لوحة خطوات التنظيم.","evidence":"نماذج جداول معبّأة + كشف حضور الورشة."},{"id":45,"code":"B-25","title":"نادي القراءة السريع وتبادل الكتب","period":"الاستراحات والفسح","periodKey":"break","domain":"الثقافة والقراءة الحرة","duration":20,"target":"جميع طلاب/طالبات المدرسة","goals":["تحبيب القراءة الحرة خارج إطار المقررات الدراسية.","تفعيل مبادرة تبادل القصص والكتب المفيدة بين الطلاب.","تنمية مهارة مناقشة الكتاب واستخلاص فوائده."],"steps":["تخصيص عربة أو ركن «اقرأ في الفسحة» يحوي قصصاً وكتباً مشوقة.","إتاحة ١٢ دقيقة للقراءة الحرة الفردية أو الثنائية في جو هادئ.","فتح مجال لذكر «أجمل فكرة قرأتها اليوم» وتدوينها في سجل القراء.","إتاحة استعارة الكتب وتبادلها بنظام منظم."],"tools":"عربة كتب وقصص مصنّفة، سجل القراء، فواصل كتب.","evidence":"صور ركن القراءة + عدد الكتب المستعارة والمقروءة."},{"id":46,"code":"P-01","title":"الوضوء الصحيح وتطبيقه العملي","period":"وقت الصلاة","periodKey":"prayer","domain":"الفقه والعبادات العملية","duration":15,"target":"جميع طلاب/طالبات المدرسة (خاصة الصفوف الأولية)","goals":["إتقان خطوات الوضوء الصحيحة وفروضه وسننه عملياً.","تعويد الطلاب على الاقتصاد في ماء الوضوء وعدم الإسراف.","تصحيح الأخطاء الشائعة في غسل الأعضاء (كالأعقاب والمرفقين)."],"steps":["عرض لوحة مصوّرة لخطوات الوضوء بالترتيب عند المواضئ.","تطبيق عملي موجز من معلم الدراسات الإسلامية أو طالب متقن.","متابعة وضوء الطلاب ميدانياً وتصحيح الأخطاء برفق وتشجيع.","تذكير بدعاء ما بعد الوضوء قبل التوجه إلى المصلى."],"tools":"لوحة خطوات الوضوء المقاومة للماء، ملصقات ترشيد الماء.","evidence":"صور اللوحات الإرشادية + تقرير متابعة التطبيق العملي."},{"id":47,"code":"P-02","title":"آداب المسجد والمصلى المدرسي","period":"وقت الصلاة","periodKey":"prayer","domain":"القيم الدينية والانضباط","duration":10,"target":"جميع طلاب/طالبات المدرسة","goals":["غرس تعظيم بيوت الله والتزام السكينة والوقار عند دخول المصلى.","تطبيق دعاء دخول المسجد والخروج منه وآداب الجلوس فيه.","الحفاظ على نظافة المصلى وترتيب المصاحف والأحذية."],"steps":["التذكير بدعاء دخول المصلى وخطوات الدخول الهادئ بالرجل اليمنى.","تنظيم وضع الأحذية في الأرفف المخصصة بإشراف رواد المصلى.","توجيه كلمة قصيرة (دقيقتين) حول آداب الجلوس وانتظار الصلاة.","الإشادة بأكثر الصفوف التزاماً بالهدوء والوقار."],"tools":"لوحة دعاء الدخول والخروج، أرفف منظمة، ملصقات آداب المصلى.","evidence":"صورة تنظيم المصلى + كشف الصفوف المتميزة في الانضباط."},{"id":48,"code":"P-03","title":"الخشوع والطمأنينة في الصلاة","period":"وقت الصلاة","periodKey":"prayer","domain":"التربية الروحية والعبادات","duration":15,"target":"جميع طلاب/طالبات المدرسة","goals":["بيان معنى الخشوع وأهمية الطمأنينة في الركوع والسجود.","التنبيه على عدم مسابقة الإمام والالتزام بحركاته.","غرس استشعار الوقوف بين يدي الله تعالى ومحبة الصلاة."],"steps":["كلمة تربوية هادئة قبل الإقامة حول معنى الطمأنينة في الصلاة.","بيان النظر لموضع السجود وتدبر سورة الفاتحة في كل ركعة.","أداء الصلاة بخشوع وتأنٍّ ليكون الإمام قدوة عملية للطلاب.","توجيه شكر وتشجيع للطلاب على حسن صلاتهم بعد السلام."],"tools":"ميكروفون المصلى، بطاقة «مفاتيح الخشوع».","evidence":"توثيق الكلمة التوجيهية + ملاحظة تحسن هدوء المصلى."},{"id":49,"code":"P-04","title":"أذكار ما بعد الصلاة المفروضة","period":"وقت الصلاة","periodKey":"prayer","domain":"الأذكار والسنن النبوية","duration":10,"target":"جميع طلاب/طالبات المدرسة","goals":["حفظ الأذكار المشروعة بعد السلام وتطبيقها عملياً.","تعويد الطلاب على عدم الاستعجال بالخروج فور انتهاء الصلاة.","استشعار فضل التسبيح والتحميد والتكبير وآية الكرسي."],"steps":["تعليق لوحة واضحة ومكبّرة لأذكار بعد الصلاة في واجهة المصلى.","تذكير الطلاب بالاستغفار ثلاثاً ثم قول (اللهم أنت السلام...) بهدوء.","إتاحة دقيقتين للطلاب للتسبيح بالأنامل قبل الانصراف المنظم.","توزيع بطاقة أذكار الصلاة على الطلاب لحفظها ومراجعتها."],"tools":"لوحة أذكار بعد الصلاة، بطاقات جيب للأذكار.","evidence":"صورة لوحة الأذكار في المصلى + توثيق التطبيق."},{"id":50,"code":"P-05","title":"فضائل الصلاة وأثرها في الحياة","period":"وقت الصلاة","periodKey":"prayer","domain":"العقيدة والعبادات","duration":10,"target":"جميع طلاب/طالبات المدرسة","goals":["تعزيز مكانة الصلاة كعمود الدين وأول ما يُسأل عنه العبد.","ربط المحافظة على الصلاة بالبركة والتوفيق الدراسي والنفسي.","تحفيز الطلاب على أدائها في وقتها في المدرسة والبيت."],"steps":["تقديم خاطرة إيمانية موجزة (٣ دقائق) بعد الصلاة حول حديث «أرأيتم لو أن نهراً بباب أحدكم».","ربط المعنى بتطهير القلب وتجديد النشاط في منتصف اليوم الدراسي.","طرح سؤال تفاعلي بسيط حول فضائل الصلاة وتكريم المجيب.","تذكير بالمحافظة على الصلوات الخمس في جماعة."],"tools":"ميكروفون المصلى، بطاقات فضائل الصلاة.","evidence":"توثيق الخاطرة الإيمانية + تفاعل الطلاب."},{"id":51,"code":"P-06","title":"السنن الرواتب وفضلها","period":"وقت الصلاة","periodKey":"prayer","domain":"السنن النبوية والعبادات","duration":10,"target":"طلاب الصفوف العليا / المتوسطة / الثانوية","goals":["تعريف الطلاب بعدد السنن الرواتب (١٢ ركعة) وأوقاتها.","تشجيع الطلاب على أداء السنة القبلية أو البعدية لصلاة الظهر.","بيان أجر المحافظة على السنن الرواتب ومحبة الله للعبد."],"steps":["عرض جدول بصري مبسط للسنن الرواتب القبلية والبعدية.","بيان حديث «من صلى اثنتي عشرة ركعة في يوم وليلة بُني له بهن بيت في الجنة».","إتاحة وقت مناسب بعد صلاة الظهر لمن يرغب بأداء ركعتي السنة.","تثبيت ملصق جدول السنن الرواتب عند مدخل المصلى."],"tools":"لوحة جدول السنن الرواتب، ميكروفون المصلى.","evidence":"صورة لوحة السنن + تقرير التفعيل."},{"id":52,"code":"P-07","title":"الأذان وترديده وإعداد المؤذن الصغير","period":"وقت الصلاة","periodKey":"prayer","domain":"الشعائر والسنن النبوية","duration":10,"target":"الطلاب المتميزون صوتياً وجميع المصلين","goals":["تدريب الطلاب على الأذان الصحيح لفظاً وأداءً وتكوين فريق مؤذنين.","تعليم سنة ترديد الأذان والدعاء المشروع بعده.","تعظيم شعيرة الأذان والإنصات لها فور سماعها."],"steps":["جدولة طلاب «المؤذن الصغير» لرفع الأذان لصلاة الظهر بالتناوب.","تذكير المصلين بترديد الأذان خلف المؤذن ثم الصلاة على النبي ﷺ والدعاء.","تصحيح نطق ألفاظ الأذان والإقامة للمتدربين قبل التطبيق.","تكريم أفضل المؤذنين الصغار شهرياً بشهادة تقدير."],"tools":"جدول المؤذن الصغير، ميكروفون، لوحة دعاء ما بعد الأذان.","evidence":"جدول المؤذنين + صور التكريم."},{"id":53,"code":"P-08","title":"الطهارة والنظافة من الإيمان","period":"وقت الصلاة","periodKey":"prayer","domain":"الفقه والنظافة الشخصية","duration":10,"target":"جميع طلاب/طالبات المدرسة","goals":["ربط الطهارة الحسية (الثوب، البدن، المكان) بصحة الصلاة وجمال المسلم.","تشجيع الاهتمام بالنظافة الشخصية والتطيب وتقليم الأظافر.","تنمية سلوك الحفاظ على نظافة دورات المياه والمواضئ."],"steps":["تقديم توجيه تربوي مختصر حول شروط الطهارة للصلاة.","التذكير بآداب استخدام المواضئ وتجفيف اليدين وعدم تبليل الأرضيات.","تفعيل مبادرة «مصلّانا عطر ونظيف» بمشاركة فريق التطوع.","توثيق تحسن نظافة منطقة الوضوء والمصلى."],"tools":"معطرات آمنة للمصلى، ملصقات إرشادية عند المواضئ.","evidence":"صور جاهزية ونظافة المصلى والمواضئ."},{"id":54,"code":"P-09","title":"أخلاق المسلم في المصلى","period":"وقت الصلاة","periodKey":"prayer","domain":"الأخلاق والسلوك الإسلامي","duration":10,"target":"جميع طلاب/طالبات المدرسة","goals":["تطبيق أخلاق الرفق والتفسّح في المجالس وإيثار الآخرين.","منع التدافع عند الخروج من المصلى وتعويد الطلاب على النظام.","تعزيز السلام والمصافحة والابتسامة بعد الصلاة."],"steps":["تذكير بقوله تعالى (إذا قيل لكم تفسحوا في المجالس فافسحوا).","تنظيم خروج الصفوف بهدوء من الخلف إلى الأمام دون تزاحم.","إبراز السلوكيات الأخلاقية الإيجابية داخل المصلى والإشادة بها.","متابعة مشرفي المصلى لانسيابية الدخول والخروج."],"tools":"إشراف معلمي التوعية والنشاط، بطاقات تشجيعية.","evidence":"تقرير انسيابية الدخول والخروج + صور التنظيم."},{"id":55,"code":"P-10","title":"التعاون في تسوية وتنظيم الصفوف","period":"وقت الصلاة","periodKey":"prayer","domain":"الانضباط والعمل الجماعي","duration":10,"target":"جميع طلاب/طالبات المدرسة","goals":["تعليم الطلاب أهمية تسوية الصفوف وسدّ الفُرَج كجزء من تمام الصلاة.","تدريب قادة الصفوف على مساعدة زملائهم في التراص والانتظام.","تعويد الطلاب على السرعة والانضباط في تلبية نداء الصلاة."],"steps":["تعيين منظمين طلابيين من الصفوف العليا لمعاونة الصفوف الأولية.","استخدام خطوط السجاد الإرشادية لضبط استقامة الصفوف قبل الإقامة.","بيان حديث «سوّوا صفوفكم فإن تسوية الصف من تمام الصلاة».","شكر المنظمين وتوثيق انتظام الصفوف."],"tools":"شارات «منظمو المصلى»، خطوط تنظيم الصفوف.","evidence":"صور انتظام الصفوف + قائمة المنظمين."},{"id":56,"code":"P-11","title":"قصص الأنبياء المختصرة والعبرة منها","period":"وقت الصلاة","periodKey":"prayer","domain":"التربية الإيمانية والقصص التربوي","duration":15,"target":"جميع طلاب/طالبات المدرسة","goals":["تقديم قصص الأنبياء بأسلوب مشوق ومختصر يرسخ القيم الإيمانية.","استخلاص عبر عملية (الصبر، الصدق، التوكل، الشكر) وتطبيقها.","تنمية حب سماع العلم الشرعي الميسّر بعد الصلاة."],"steps":["سرد قصة نبي من الأنبياء في ٥ دقائق بعد صلاة الظهر بلغة شيقة.","استنباط فائدتين عمليتين يمكن للطالب تطبيقهما في يومه.","طرح سؤال سريع عن القصة وتقديم هدية رمزية للمجيب.","كتابة عنوان القصة والعبرة منها في لوحة المصلى."],"tools":"بطاقات قصص الأنبياء، ميكروفون المصلى، جوائز رمزية.","evidence":"توثيق عنوان القصة وتفاعل الطلاب + صور الفعالية."},{"id":57,"code":"P-12","title":"آية وتدبر","period":"وقت الصلاة","periodKey":"prayer","domain":"القرآن الكريم والتدبر","duration":10,"target":"جميع طلاب/طالبات المدرسة","goals":["ربط الطلاب بكتاب الله تعالى فهماً وتدبراً وعملاً.","تبسيط معاني آيات مختارة تتعلق بالأخلاق والنجاح والعبادة.","تشجيع التلاوة الصحيحة والمشاركة القرآنية للطلاب."],"steps":["تلاوة آية أو آيتين بصوت طالب متقن للتلاوة بعد الصلاة.","شرح المعنى الإجمالي للآية في دقيقتين بأسلوب قريب للطلاب.","تحديد «عمل اليوم» المستفاد من الآية لتطبيقه.","تثبيت الآية ومعناها في لوحة «آية الأسبوع»."],"tools":"مصحف، لوحة آية الأسبوع، ميكروفون.","evidence":"صورة لوحة آية الأسبوع + سجل الطلاب القراء."},{"id":58,"code":"P-13","title":"حديث نبوي وعبرة","period":"وقت الصلاة","periodKey":"prayer","domain":"السنة النبوية والأخلاق","duration":10,"target":"جميع طلاب/طالبات المدرسة","goals":["تحفيظ الطلاب أحاديث نبوية قصيرة جامعة في الأخلاق والآداب.","تعزيز محبة النبي ﷺ والاقتداء بسنته في التعامل اليومي.","تفعيل الحفظ السريع والتطبيق العملي للحديث."],"steps":["قراءة حديث نبوي قصير (مثل: الكلمة الطيبة صدقة، لا تغضب) وترديده مرتين.","توضيح موقف تطبيقي للحديث داخل المدرسة والبيت.","تحدي حفظ الحديث خلال يومين وتسميعه للمعلم.","تكريم الطلاب الحافظين للأحاديث الشهرية."],"tools":"بطاقات الأحاديث النبوية، سجل الحفظ والتسميع.","evidence":"صور بطاقات الأحاديث + عدد الطلاب الحافظين."},{"id":59,"code":"P-14","title":"الدعاء وآدابه وأوقات الإجابة","period":"وقت الصلاة","periodKey":"prayer","domain":"التربية الإيمانية والعبادات","duration":10,"target":"جميع طلاب/طالبات المدرسة","goals":["تعليم الطلاب آداب الدعاء (الحمد، الصلاة على النبي ﷺ، اليقين بالإجابة).","التعريف بأوقات استجابة الدعاء كالسجود وبين الأذان والإقامة.","تحفيظ أدعية نافعة للعلم والتوفيق والوالدين والوطن."],"steps":["تقديم كلمة مختصرة عن فضل الدعاء وكونه عبادة عظيمة.","تذكير الطلاب باستثمار الوقت بين الأذان والإقامة في الدعاء.","عرض دعاء جامع للعلم والتوفيق (اللهم انفعني بما علمتني...).","وضع بطاقة الأدعية المأثورة في ركن المصلى."],"tools":"لوحة الأدعية المأثورة، ميكروفون المصلى.","evidence":"صورة لوحة الأدعية + توثيق التنفيذ."},{"id":60,"code":"P-15","title":"بركة الوقت حول الصلاة والعودة المنظمة","period":"وقت الصلاة","periodKey":"prayer","domain":"الانضباط وإدارة الوقت","duration":10,"target":"جميع طلاب/طالبات المدرسة","goals":["استثمار وقت الصلاة بدقة دون تأخير على الحصة التالية.","تعويد الطلاب على ربط تنظيم يومهم بمواقيت الصلوات الخمس.","تعزيز العودة الهادئة والمنظمة للفصول الدراسية بنشاط متجدد."],"steps":["ضبط توقيت خروج الفصول للوضوء والصلاة وفق جدول زمني واضح.","تذكير موجز بأن الصلاة تبارك في الوقت وتجدد النشاط لبقية الحصص.","تنظيم عودة الفصول بمسارات محددة وبإشراف المعلمين.","تقييم التزام الفصول بالزمن المحدد والإشادة بالأكثر انضباطاً."],"tools":"ساعة حائط واضحة في المصلى، جدول تنظيم الصلاة.","evidence":"جدول التوقيت المعتمد + تقرير انضباط العودة للفصول."}];
+
+let currentFilter = 'all';
+let selectedCode = PROGRAMS[0].code;
+let photo1 = null;
+let photo2 = null;
+let schoolLogo = null;
+let savedLog = [];
+
+const STORAGE_SCHOOL = 'durra_extra_1448_school_v1';
+const STORAGE_LOG = 'durra_extra_1448_log_v1';
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2600);
+}
+
+function switchTab(name, btn) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('tab-' + name).classList.add('active');
+}
+
+function setFilter(key, btn) {
+  currentFilter = key;
+  document.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
+  btn.classList.add('active');
+  renderProgramList();
+}
+
+function renderProgramList() {
+  const q = (document.getElementById('searchInput').value || '').trim().toLowerCase();
+  const list = document.getElementById('programList');
+  const filtered = PROGRAMS.filter(p => {
+    const matchPeriod = currentFilter === 'all' || p.periodKey === currentFilter;
+    const matchQuery = !q || p.title.toLowerCase().includes(q) || p.domain.toLowerCase().includes(q) || p.code.toLowerCase().includes(q);
+    return matchPeriod && matchQuery;
+  });
+
+  list.innerHTML = filtered.map(p => {
+    const badgeCls = p.periodKey === 'morning' ? 'badge-morning' : (p.periodKey === 'break' ? 'badge-break' : 'badge-prayer');
+    const sel = p.code === selectedCode ? 'selected' : '';
+    return `
+      <div class="program-item ${sel}" onclick="selectProgram('${p.code}')">
+        <div class="prog-top">
+          <span class="prog-title">${p.id}. ${p.title}</span>
+          <span class="prog-code">${p.code}</span>
+        </div>
+        <div class="prog-meta">
+          <span class="${badgeCls}">${p.period}</span>
+          <span>⏱️ ${p.duration} دقيقة</span>
+          <span>• ${p.domain}</span>
+        </div>
+      </div>
+    `;
+  }).join('') || '<p style="text-align:center;color:#64748B;padding:20px;font-size:13px">لا توجد نتائج مطابقة للبحث.</p>';
+}
+
+function selectProgram(code) {
+  const p = PROGRAMS.find(x => x.code === code);
+  if (!p) return;
+  selectedCode = p.code;
+  document.getElementById('fTitle').value = p.title;
+  document.getElementById('fPeriod').value = p.period;
+  document.getElementById('fDomain').value = p.domain;
+  document.getElementById('fDuration').value = p.duration;
+  document.getElementById('fTarget').value = p.target;
+  document.getElementById('fGoals').value = p.goals.join('\n');
+  document.getElementById('fSteps').value = p.steps.join('\n');
+  document.getElementById('fTools').value = p.tools;
+  document.getElementById('fEvidence').value = p.evidence;
+
+  if (p.periodKey === 'morning') {
+    document.getElementById('fStartTime').value = '07:00';
+    document.getElementById('fEndTime').value = p.duration === 15 ? '07:15' : '07:10';
+    document.getElementById('fLocation').value = 'الساحة المدرسية (الاصطفاف الصباحي)';
+  } else if (p.periodKey === 'break') {
+    document.getElementById('fStartTime').value = '09:30';
+    document.getElementById('fEndTime').value = p.duration === 20 ? '09:50' : '09:45';
+    document.getElementById('fLocation').value = 'الفناء المدرسي / ركن النشاط';
+  } else {
+    document.getElementById('fStartTime').value = '12:15';
+    document.getElementById('fEndTime').value = p.duration === 15 ? '12:30' : '12:25';
+    document.getElementById('fLocation').value = 'مصلى المدرسة';
+  }
+
+  renderProgramList();
+  syncPreview();
+}
+
+function createCustomProgram() {
+  selectedCode = 'CUSTOM';
+  document.getElementById('fTitle').value = 'برنامج لاصفي مخصص';
+  document.getElementById('fDomain').value = 'النشاط الطلابي';
+  document.getElementById('fDuration').value = 15;
+  document.getElementById('fTarget').value = 'جميع طلاب/طالبات المدرسة';
+  document.getElementById('fGoals').value = 'الهدف التربوي الأول\nالهدف التربوي الثاني\nالهدف التربوي الثالث';
+  document.getElementById('fSteps').value = 'الخطوة الأولى لتنفيذ البرنامج\nالخطوة الثانية\nالخطوة الثالثة';
+  document.getElementById('fTools').value = 'أدوات ووسائل البرنامج';
+  document.getElementById('fEvidence').value = 'صور التوثيق وكشف المشاركين';
+  switchTab('exec', document.querySelectorAll('.tab-btn')[2]);
+  syncPreview();
+  showToast('تم فتح بطاقة برنامج مخصص جاهزة للتعديل');
+}
+
+function calcMinutes() {
+  const s = document.getElementById('fStartTime').value;
+  const e = document.getElementById('fEndTime').value;
+  if (!s || !e) return;
+  const [sh, sm] = s.split(':').map(Number);
+  const [eh, em] = e.split(':').map(Number);
+  let diff = (eh * 60 + em) - (sh * 60 + sm);
+  if (diff > 0 && diff <= 180) {
+    document.getElementById('fDuration').value = diff;
+  }
+}
+
+function setTheme(cls, btn) {
+  const sheet = document.getElementById('a4Sheet');
+  sheet.classList.remove('theme-official', 'theme-pearl', 'theme-luxury');
+  sheet.classList.add(cls);
+  document.querySelectorAll('.theme-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+function syncPreview() {
+  const dept = document.getElementById('fDept').value.trim();
+  const school = document.getElementById('fSchool').value.trim();
+  const year = document.getElementById('fYear').value.trim() || '١٤٤٨هـ';
+  const term = document.getElementById('fTerm').value;
+  const title = document.getElementById('fTitle').value.trim() || '—';
+  const period = document.getElementById('fPeriod').value;
+  const domain = document.getElementById('fDomain').value.trim() || '—';
+  const date = document.getElementById('fDate').value.trim() || '.... / .... / ١٤٤٨هـ';
+  const loc = document.getElementById('fLocation').value.trim() || '—';
+  const target = document.getElementById('fTarget').value.trim() || '—';
+  const st = document.getElementById('fStartTime').value || '—';
+  const et = document.getElementById('fEndTime').value || '—';
+  const dur = Number(document.getElementById('fDuration').value) || 0;
+  const part = Number(document.getElementById('fParticipants').value) || 0;
+
+  document.getElementById('pDept').textContent = dept ? dept : 'الإدارة العامة للتعليم: ..........................';
+  document.getElementById('pSchool').textContent = school ? ('مدرسة: ' + school) : 'المدرسة: ........................................';
+  document.getElementById('pYear').textContent = year;
+  document.getElementById('pTerm').textContent = term;
+  document.getElementById('pTitle').textContent = title;
+  document.getElementById('pPeriod').textContent = period;
+  document.getElementById('pCode').textContent = selectedCode;
+  document.getElementById('pDomain').textContent = domain;
+  document.getElementById('pDate').textContent = date;
+  document.getElementById('pLocation').textContent = loc;
+  document.getElementById('pTarget').textContent = target;
+  document.getElementById('pTimeRange').textContent = st + ' – ' + et;
+  document.getElementById('pDuration').textContent = dur;
+  document.getElementById('pParticipants').textContent = part;
+
+  // Minutes totals
+  const logSamePeriod = savedLog.filter(x => x.period === period).reduce((s, x) => s + Number(x.duration || 0), 0);
+  const logAll = savedLog.reduce((s, x) => s + Number(x.duration || 0), 0);
+  document.getElementById('pPeriodTotal').textContent = logSamePeriod + dur;
+  document.getElementById('pSchoolTotal').textContent = logAll + dur;
+
+  // Lists
+  const goals = document.getElementById('fGoals').value.split('\n').map(x => x.trim()).filter(Boolean);
+  document.getElementById('pGoals').innerHTML = goals.map(g => '<li>' + escapeHtml(g) + '</li>').join('');
+
+  const steps = document.getElementById('fSteps').value.split('\n').map(x => x.trim()).filter(Boolean);
+  document.getElementById('pSteps').innerHTML = steps.map(s => '<li>' + escapeHtml(s) + '</li>').join('');
+
+  document.getElementById('pTools').textContent = document.getElementById('fTools').value.trim() || '—';
+  document.getElementById('pEvidence').textContent = document.getElementById('fEvidence').value.trim() || '—';
+
+  // Signatures
+  const ex = document.getElementById('fExecutor').value.trim();
+  const sup = document.getElementById('fSupervisor').value.trim();
+  const pr = document.getElementById('fPrincipal').value.trim();
+  document.getElementById('pExecutor').textContent = ex || '....................................';
+  document.getElementById('pSupervisor').textContent = sup || '....................................';
+  document.getElementById('pPrincipal').textContent = pr || '....................................';
+
+  // Logo
+  const logoBox = document.getElementById('pLogoBox');
+  if (schoolLogo) {
+    logoBox.innerHTML = '<img src="' + schoolLogo + '" alt="شعار المدرسة">';
+  } else {
+    logoBox.innerHTML = 'شعار<br>المدرسة';
+  }
+
+  // Photos
+  renderPhotoSlot('pSlot1', photo1, document.getElementById('fCap1').value.trim(), 1);
+  renderPhotoSlot('pSlot2', photo2, document.getElementById('fCap2').value.trim(), 2);
+}
+
+function renderPhotoSlot(id, dataUrl, cap, idx) {
+  const el = document.getElementById(id);
+  if (dataUrl) {
+    el.innerHTML = '<img src="' + dataUrl + '" alt="شاهد">' + (cap ? '<div class="photo-caption">' + escapeHtml(cap) + '</div>' : '');
+  } else {
+    el.innerHTML = '<div class="photo-placeholder">مساحة صورة الشاهد (' + (idx === 1 ? '١' : '٢') + ')<br><small>يمكن رفع الصورة من تبويب «المحتوى والشواهد»</small></div>';
+  }
+}
+
+function escapeHtml(str) {
+  return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function handleLogoUpload(ev) {
+  const file = ev.target.files?.[0];
+  if (!file) return;
+  const r = new FileReader();
+  r.onload = () => { schoolLogo = r.result; saveSchoolSettings(); syncPreview(); showToast('تم رفع شعار المدرسة بنجاح'); };
+  r.readAsDataURL(file);
+}
+function clearLogo() { schoolLogo = null; saveSchoolSettings(); syncPreview(); }
+
+function handlePhoto(ev, slot) {
+  const file = ev.target.files?.[0];
+  if (!file) return;
+  const r = new FileReader();
+  r.onload = () => {
+    if (slot === 1) photo1 = r.result; else photo2 = r.result;
+    syncPreview();
+    showToast('تم إرفاق صورة الشاهد (' + slot + ')');
+  };
+  r.readAsDataURL(file);
+}
+function clearPhotos() { photo1 = null; photo2 = null; syncPreview(); showToast('تم مسح صور الشواهد'); }
+
+function saveSchoolSettings() {
+  try {
+    localStorage.setItem(STORAGE_SCHOOL, JSON.stringify({
+      dept: document.getElementById('fDept').value,
+      school: document.getElementById('fSchool').value,
+      term: document.getElementById('fTerm').value,
+      year: document.getElementById('fYear').value,
+      executor: document.getElementById('fExecutor').value,
+      supervisor: document.getElementById('fSupervisor').value,
+      principal: document.getElementById('fPrincipal').value,
+      logo: schoolLogo
+    }));
+  } catch (e) {}
+}
+
+function loadSchoolSettings() {
+  try {
+    const raw = localStorage.getItem(STORAGE_SCHOOL);
+    if (!raw) return;
+    const s = JSON.parse(raw);
+    if (s.dept) document.getElementById('fDept').value = s.dept;
+    if (s.school) document.getElementById('fSchool').value = s.school;
+    if (s.term) document.getElementById('fTerm').value = s.term;
+    if (s.year) document.getElementById('fYear').value = s.year;
+    if (s.executor) document.getElementById('fExecutor').value = s.executor;
+    if (s.supervisor) document.getElementById('fSupervisor').value = s.supervisor;
+    if (s.principal) document.getElementById('fPrincipal').value = s.principal;
+    if (s.logo) schoolLogo = s.logo;
+  } catch (e) {}
+}
+
+function loadLog() {
+  try {
+    const raw = localStorage.getItem(STORAGE_LOG);
+    if (raw) savedLog = JSON.parse(raw);
+  } catch (e) { savedLog = []; }
+  updateTopStats();
+}
+
+function updateTopStats() {
+  const totalMin = savedLog.reduce((s, x) => s + Number(x.duration || 0), 0);
+  document.getElementById('statCount').textContent = savedLog.length;
+  document.getElementById('statMinutes').textContent = totalMin;
+}
+
+function saveCurrentToLog() {
+  const entry = {
+    id: Date.now(),
+    code: selectedCode,
+    title: document.getElementById('fTitle').value.trim() || 'برنامج لاصفي',
+    period: document.getElementById('fPeriod').value,
+    domain: document.getElementById('fDomain').value.trim(),
+    date: document.getElementById('fDate').value.trim() || '١٤٤٨هـ',
+    duration: Number(document.getElementById('fDuration').value) || 0,
+    participants: Number(document.getElementById('fParticipants').value) || 0
+  };
+  savedLog.unshift(entry);
+  try { localStorage.setItem(STORAGE_LOG, JSON.stringify(savedLog)); } catch(e) {}
+  updateTopStats();
+  syncPreview();
+  showToast('تم حفظ البطاقة في سجل المدرسة (+' + entry.duration + ' دقيقة)');
+}
+
+function openLogModal() {
+  const m = savedLog.filter(x => x.period === 'الاصطفاف الصباحي').reduce((s,x)=>s+Number(x.duration||0),0);
+  const b = savedLog.filter(x => x.period === 'الاستراحات والفسح').reduce((s,x)=>s+Number(x.duration||0),0);
+  const p = savedLog.filter(x => x.period === 'وقت الصلاة').reduce((s,x)=>s+Number(x.duration||0),0);
+  document.getElementById('logMorning').textContent = m + ' د';
+  document.getElementById('logBreak').textContent = b + ' د';
+  document.getElementById('logPrayer').textContent = p + ' د';
+  document.getElementById('logGrand').textContent = (m + b + p) + ' د';
+
+  const tbody = document.getElementById('logTbody');
+  tbody.innerHTML = savedLog.map((x, i) => `
+    <tr>
+      <td>${i+1}</td>
+      <td><strong>${escapeHtml(x.title)}</strong></td>
+      <td>${escapeHtml(x.period)}</td>
+      <td>${escapeHtml(x.date)}</td>
+      <td>${x.duration} دقيقة</td>
+      <td>${x.participants}</td>
+      <td><button class="btn btn-danger btn-sm" onclick="deleteLogItem(${x.id})">حذف</button></td>
+    </tr>
+  `).join('') || '<tr><td colspan="7" style="text-align:center;color:#64748B;padding:18px">لم يتم حفظ أي بطاقات بعد — اضغط «حفظ في السجل» لتوثيق دقائق مدرستك.</td></tr>';
+
+  document.getElementById('logModal').classList.add('open');
+}
+
+function closeLogModal() { document.getElementById('logModal').classList.remove('open'); }
+function deleteLogItem(id) {
+  savedLog = savedLog.filter(x => x.id !== id);
+  try { localStorage.setItem(STORAGE_LOG, JSON.stringify(savedLog)); } catch(e) {}
+  updateTopStats(); syncPreview(); openLogModal();
+}
+function clearLog() {
+  if (!confirm('هل تريد مسح جميع البطاقات المحفوظة في السجل؟')) return;
+  savedLog = [];
+  try { localStorage.removeItem(STORAGE_LOG); } catch(e) {}
+  updateTopStats(); syncPreview(); openLogModal();
+}
+function exportLogJson() {
+  const blob = new Blob([JSON.stringify(savedLog, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'سجل_الفترات_اللاصفية_1448.json';
+  a.click();
+}
+
+// Init
+loadSchoolSettings();
+loadLog();
+renderProgramList();
+selectProgram(PROGRAMS[0].code);
+</script>
+</body>
+</html>
