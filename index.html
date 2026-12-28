@@ -127,10 +127,11 @@ section{padding:38px 0}
 /* toolbar */
 .toolbar{position:sticky;top:68px;z-index:40;background:rgba(248,244,234,.94);backdrop-filter:blur(8px);padding:10px 0 8px;border-bottom:1px solid rgba(201,162,77,.25);margin:0 -16px 14px;padding-inline:16px}
 .searchrow{display:flex;gap:8px}
-.search{flex:1;position:relative}
+.search{flex:1;position:relative;margin:0}
 .search input{width:100%;height:46px;border-radius:12px;border:1px solid var(--line);background:#fff;padding:0 42px 0 40px;font-size:15px;color:var(--ink);outline:none}
 .search input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(201,162,77,.18)}
-.search .s-ic{position:absolute;inset-inline-start:13px;top:50%;transform:translateY(-50%);color:#9a7a2c;display:flex}
+.search input::-webkit-search-cancel-button,.search input::-webkit-search-decoration{-webkit-appearance:none;appearance:none}
+.search .s-ic{position:absolute;inset-inline-start:6px;top:50%;transform:translateY(-50%);color:#9a7a2c;display:flex;border:0;background:transparent;cursor:pointer;padding:8px;border-radius:8px;align-items:center;justify-content:center}
 .search .clr{position:absolute;inset-inline-end:8px;top:50%;transform:translateY(-50%);border:0;background:transparent;color:#888;font-size:20px;cursor:pointer;display:none;padding:4px 8px}
 select.sort{height:46px;border-radius:12px;border:1px solid var(--line);background:#fff;padding:0 10px;color:var(--navy);max-width:150px}
 .chips{display:flex;gap:8px;overflow-x:auto;padding:10px 0 4px;scrollbar-width:none}
@@ -460,11 +461,11 @@ footer .fs{color:var(--gold2);font-size:13px;margin-bottom:12px}
   <p class="sec-sub" id="allSub"></p>
   <div class="toolbar">
    <div class="searchrow">
-    <div class="search">
-     <span class="s-ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></span>
-     <input id="q" type="search" placeholder="ابحث عن منتج… مثال: سجل، نافس، نَشاط" autocomplete="off" aria-label="بحث في المنتجات">
-     <button class="clr" id="clr" aria-label="مسح البحث">×</button>
-    </div>
+    <form class="search" id="searchForm" role="search">
+     <button type="submit" class="s-ic" id="qSubmit" aria-label="تنفيذ البحث"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button>
+     <input id="q" type="search" placeholder="ابحث عن منتج… مثال: سجل، نافس، نَشاط" autocomplete="off" aria-label="بحث في المنتجات" enterkeyhint="search">
+     <button type="button" class="clr" id="clr" aria-label="مسح البحث">×</button>
+    </form>
     <select class="sort" id="sort" aria-label="الترتيب">
      <option value="default">الترتيب: الافتراضي</option>
      <option value="priceAsc">السعر: من الأقل للأعلى</option>
@@ -643,6 +644,16 @@ function setCat(c){
 }
 $('#chips').addEventListener('click', function(e){ var b=e.target.closest('.chip'); if(b) setCat(b.getAttribute('data-cat')); });
 $('#q').addEventListener('input', function(e){ state.q = e.target.value; apply(); });
+function runSearch(){
+  state.q = $('#q').value.trim();
+  apply();
+  $('#q').blur();
+  var el = document.getElementById('count') || document.getElementById('products');
+  if(el) el.scrollIntoView({behavior:'smooth', block:'start'});
+}
+$('#searchForm').addEventListener('submit', function(e){ e.preventDefault(); runSearch(); });
+$('#q').addEventListener('search', function(){ runSearch(); });
+$('#q').addEventListener('keydown', function(e){ if(e.key==='Enter'){ e.preventDefault(); runSearch(); } });
 $('#clr').onclick=function(){ state.q=''; $('#q').value=''; apply(); $('#q').focus(); };
 $('#sort').onchange=function(e){ state.sort=e.target.value; apply(); };
 $('#resetFilters').onclick=function(){ state.q=''; $('#q').value=''; state.sale=false; state.cat='الكل'; apply(); };
@@ -657,7 +668,13 @@ var oc=document.getElementById('officeCta'); if(oc) oc.addEventListener('click',
 $('#catCards').addEventListener('click', function(e){ var c=e.target.closest('.cat'); if(c) goProducts(c.getAttribute('data-cat')); });
 $('#catCards').addEventListener('keydown', function(e){ if(e.key==='Enter'||e.key===' '){ var c=e.target.closest('.cat'); if(c){ e.preventDefault(); goProducts(c.getAttribute('data-cat')); } } });
 Array.prototype.forEach.call(document.querySelectorAll('[data-cat]'), function(a){ if(a.tagName==='A') a.addEventListener('click', function(e){ e.preventDefault(); goProducts(a.getAttribute('data-cat')); }); });
-$('#searchBtn').onclick=function(){ goProducts(state.cat); setTimeout(function(){ $('#q').focus(); }, 450); };
+$('#searchBtn').onclick=function(){
+  if($('#q').value.trim()){ runSearch(); return; }
+  var el=document.getElementById('products');
+  var y = el.getBoundingClientRect().top + window.pageYOffset - 64;
+  window.scrollTo({top:y, behavior:'smooth'});
+  setTimeout(function(){ $('#q').focus(); }, 450);
+};
 $('#menuBtn').onclick=function(){ var m=$('#menu'); var o=m.classList.toggle('open'); this.setAttribute('aria-expanded', o?'true':'false'); };
 $('#menu').addEventListener('click', function(e){ if(e.target.tagName==='A') $('#menu').classList.remove('open'); });
 
