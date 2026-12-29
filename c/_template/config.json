@@ -1,0 +1,51 @@
+{
+  "slug": "client-slug",
+  "theme": "luxury",
+  "layout": "hero-first",
+  "accent": "",
+  "storeName": "اسم المتجر",
+  "storeTagline": "وصف قصير",
+  "logo": "../assets/durra-logo.png",
+  "seo": {
+    "title": "عنوان الصفحة | اسم المتجر",
+    "description": "وصف مختصر يظهر في المشاركة."
+  },
+  "hero": {
+    "headline": "عنوان الحملة",
+    "subline": "سطر توضيحي قصير"
+  },
+  "points": [
+    "نقطة أولى",
+    "نقطة ثانية"
+  ],
+  "banners": [],
+  "video": {
+    "mp4": "",
+    "poster": ""
+  },
+  "productsNote": "",
+  "products": [
+    {
+      "title": "اسم المنتج كما في المتجر",
+      "image": "https://cdn.files.salla.network/products/....webp",
+      "price": 0,
+      "url": "https://example-store.com/product"
+    }
+  ],
+  "cta": {
+    "label": "تسوق الآن",
+    "url": "https://example-store.com/"
+  },
+  "whatsapp": {
+    "number": "9665XXXXXXXX",
+    "message": "السلام عليكم، أبي أستفسر عن العرض",
+    "label": "واتساب"
+  },
+  "offerText": "",
+  "endDate": "",
+  "utm": {
+    "source": "campaign_page",
+    "medium": "landing",
+    "campaign": "client-slug"
+  }
+}
