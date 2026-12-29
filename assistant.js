@@ -4,7 +4,7 @@
 (function () {
   "use strict";
 
-  var ASSISTANT_PUBLIC = false;
+  var ASSISTANT_PUBLIC = true;
   var STORE_KEY = "durra-assistant";
   var WA = "https://wa.me/966566498424";
   var MAX_CARDS = 6;
