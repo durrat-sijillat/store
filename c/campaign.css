@@ -41,7 +41,7 @@ body{
   -webkit-text-size-adjust:100%;
   padding-bottom:calc(84px + env(safe-area-inset-bottom,0px));
 }
-img,video{max-width:100%;display:block}
+img,video{max-width:100%;height:auto;display:block}
 a{color:inherit;text-decoration:none}
 button,input,select,textarea{font:inherit}
 .wrap{width:min(1120px,calc(100% - 32px));margin-inline:auto}
@@ -128,7 +128,18 @@ html[data-layout="offer-first"] .hero h1{font-size:26px}
 
 .banners{padding:18px 0 4px}
 .banner-track{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px;-webkit-overflow-scrolling:touch}
-.banner-track img{flex:0 0 min(86%,420px);scroll-snap-align:start;border-radius:var(--radius);border:var(--card-border);background:var(--surface);aspect-ratio:1/1;object-fit:cover}
+.banner-track img{
+  flex:0 0 100%;
+  width:100%;
+  height:auto;
+  scroll-snap-align:start;
+  border-radius:var(--radius);
+  border:var(--card-border);
+  background:var(--surface);
+  aspect-ratio:1/1;
+  object-fit:contain;
+  object-position:center;
+}
 
 .video-sec{padding:8px 0 4px}
 .video-frame{
@@ -427,7 +438,7 @@ html[data-card="outline"] .card{box-shadow:none}
   .card{grid-template-columns:148px 1fr}
   html[data-card="stack"] .card{grid-template-columns:1fr}
   html[data-card="stack"] .card .thumb img{aspect-ratio:4/3}
-  .banner-track img{flex-basis:320px}
+  .banner-track img{flex-basis:min(100%,420px);width:min(100%,420px)}
   .pick-panel,.pick-toggle{bottom:16px}
 }
 @media (min-width:1100px){
