@@ -289,6 +289,33 @@ footer .fs{color:var(--gold2);font-size:13px;margin-bottom:12px}
 .cat.exams small{color:#e4e0d3}
 .cat.exams .ic{background:linear-gradient(135deg,#e6c878,#c9a24d 55%,#b08a34);color:#1a1406;border-color:var(--gold2)}
 .cat.exams .nw{position:absolute;top:8px;inset-inline-start:8px;background:linear-gradient(135deg,#e6c878,#c9a24d);color:#1a1406;font-size:11px;font-weight:800;border-radius:999px;padding:1px 9px}
+
+/* campaign pages promo banner */
+.cp-sec{padding:22px 0 6px}
+.cp-banner{position:relative;display:grid;gap:18px;align-items:center;overflow:hidden;border-radius:22px;padding:22px 18px;color:#fff;border:1px solid rgba(230,200,120,.55);background:radial-gradient(640px 260px at 100% 0%,rgba(230,200,120,.2),transparent 58%),radial-gradient(480px 260px at 0% 100%,rgba(40,70,140,.4),transparent 60%),linear-gradient(135deg,#0a1530,#10294E 55%,#0C1E3C);box-shadow:0 16px 40px rgba(8,16,40,.24)}
+.cp-banner:before{content:"";position:absolute;inset:0;opacity:.06;pointer-events:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 80 80'%3E%3Cg fill='none' stroke='%23e6c878' stroke-width='1'%3E%3Cpath d='M40 4l10 10 16-2-2 16 10 10-10 10 2 16-16-2-10 10-10-10-16 2 2-16L6 38l10-10-2-16 16 2z'/%3E%3Ccircle cx='40' cy='38' r='9'/%3E%3C/g%3E%3C/svg%3E")}
+.cp-banner>*{position:relative}
+.cp-badge{display:inline-flex;align-items:center;gap:6px;background:linear-gradient(135deg,#e6c878,#c9a24d 55%,#b08a34);color:#1a1406;font-weight:800;font-size:12.5px;padding:4px 12px;border-radius:999px}
+.cp-banner h2{font-family:"Amiri","Noto Naskh Arabic",serif;font-size:28px;line-height:1.35;margin:10px 0 6px;font-weight:700;color:#fff}
+.cp-banner p{margin:0 0 16px;color:#e4e0d3;font-size:15.5px}
+.cp-actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.cp-actions .btn{min-height:46px}
+.cp-link{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:10px 16px;border-radius:12px;border:1px solid var(--gold);color:var(--gold2);font-weight:700}
+.cp-link:hover{background:rgba(201,162,77,.12)}
+.cp-phone{justify-self:center;width:148px}
+.cp-phone-frame{border-radius:26px;padding:8px 7px 10px;background:linear-gradient(180deg,#1a2748,#0a1530);border:1px solid rgba(230,200,120,.55);box-shadow:0 16px 32px rgba(0,0,0,.35)}
+.cp-phone-frame:before{content:"";display:block;width:42px;height:5px;margin:0 auto 7px;border-radius:999px;background:rgba(230,200,120,.45)}
+.cp-phone-frame img{width:100%;height:auto;border-radius:18px;display:block}
+@media (min-width:820px){
+ .cp-banner{grid-template-columns:1.25fr .75fr;padding:28px 34px}
+ .cp-banner h2{font-size:36px}
+ .cp-phone{width:168px}
+}
+@media (max-width:420px){
+ .cp-banner{padding:18px 14px}
+ .cp-banner h2{font-size:25px}
+ .cp-phone{width:132px}
+}
 </style>
 <link rel="stylesheet" href="assistant.css">
 </head>
@@ -342,6 +369,26 @@ footer .fs{color:var(--gold2);font-size:13px;margin-bottom:12px}
  <div class="feat"><i><svg viewBox="0 0 24 24"><path d="M12 3l1.8 4.7L18.5 9l-4.7 1.8L12 15.5l-1.8-4.7L5.5 9l4.7-1.3z"/><path d="M18 15l.9 2.1L21 18l-2.1.9L18 21l-.9-2.1L15 18l2.1-.9z"/></svg></i>خدمات تصميم حسب الطلب</div>
 </div></div>
 
+<section id="campaign-promo" class="cp-sec" aria-labelledby="campaign-promo-title">
+ <div class="wrap">
+  <div class="cp-banner">
+   <div>
+    <span class="cp-badge">خدمة جديدة</span>
+    <h2 id="campaign-promo-title">صفحة حملة إعلانية لمتجرك</h2>
+    <p>اختر تصميمك من 6 تصاميم فاخرة — من 149 ريال</p>
+    <div class="cp-actions">
+     <a class="btn btn-gold" data-promo-btn="اطلب صفحتك" href="https://durrat-sijillat.com/-/c921636025?utm_source=showcase&utm_medium=banner&utm_campaign=campaign_pages" target="_blank" rel="noopener">اطلب صفحتك</a>
+     <a class="cp-link" data-promo-btn="جرّب التصاميم" href="/c/exams/?pick=1">جرّب التصاميم</a>
+    </div>
+   </div>
+   <div class="cp-phone" aria-hidden="true">
+    <div class="cp-phone-frame">
+     <img src="promo/campaign-phone.jpg" alt="" width="260" height="520">
+    </div>
+   </div>
+  </div>
+ </div>
+</section>
 
 <section id="aib-feature" class="aib-sec" aria-label="دُرّة AI Build">
  <div class="wrap">
@@ -730,6 +777,19 @@ $('#whyCount').textContent = P.length;
 apply();
 if(location.hash==='#exams' || location.hash==='#central-exams-filter'){ goProducts('الاختبارات المركزية'); }
 window.__DURRA__ = {total:P.length, state:state, apply:apply};
+})();
+</script>
+<script>
+(function(){
+  var banner=document.getElementById('campaign-promo');
+  if(!banner) return;
+  banner.addEventListener('click', function(e){
+    var a=e.target.closest('[data-promo-btn]');
+    if(!a) return;
+    if(typeof gtag==='function'){
+      gtag('event','promo_banner_click',{button_name:a.getAttribute('data-promo-btn')});
+    }
+  });
 })();
 </script>
 <script src="assistant.js"></script>
