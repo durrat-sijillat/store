@@ -36,6 +36,10 @@
 .dsa-wa{display:block;text-align:center;color:var(--dsa-navy);font-size:13px;font-weight:600;padding:8px;border-radius:10px;border:1px dashed var(--dsa-line);background:#fff}
 .dsa-wa:hover{border-color:var(--dsa-gold);background:#fff8ea}
 .dsa-empty{color:var(--dsa-muted);font-size:13.5px;margin:0}
+.dsa-more{display:block;width:100%;margin-top:8px;border:1px solid var(--dsa-line);background:#fff;color:var(--dsa-navy);border-radius:12px;padding:10px 12px;font:inherit;font-weight:700;cursor:pointer}
+.dsa-more:hover{border-color:var(--dsa-gold);background:#fff8ea}
+.dsa-campaign{grid-template-columns:1fr}
+.dsa-campaign .dsa-buy{margin-inline-end:6px}
 @media (max-width:699px){
   .dsa-fab{bottom:calc(16px + env(safe-area-inset-bottom,0px));inset-inline-end:14px}
   .dsa-panel{inset-inline:10px;inset-inline-end:10px;width:auto;bottom:calc(82px + env(safe-area-inset-bottom,0px));max-height:min(68vh,560px)}

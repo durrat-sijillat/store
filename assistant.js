@@ -52,6 +52,51 @@
       .trim();
   }
 
+  var STOP = { في: 1, من: 1, عن: 1, علي: 1, ابي: 1, ابغي: 1, ابيه: 1, ابحث: 1 };
+  var SYN = {
+    اعمال: "عمل", عمل: "عمل",
+    مشاريع: "مشروع", مشروع: "مشروع",
+    نماذج: "نموذج", نموذج: "نموذج",
+    خطابات: "خطاب", خطاب: "خطاب",
+    سجلات: "سجل", سجل: "سجل",
+    اختبارات: "اختبار", اختبار: "اختبار",
+    عقود: "عقد", عقد: "عقد",
+    ملازم: "ملزمه", ملزمه: "ملزمه",
+    سيره: "cv", cv: "cv"
+  };
+  var CAMP_URL = "https://durrat-sijillat.com/-/c921636025?utm_source=showcase&utm_medium=assistant";
+  var PICK_URL = "/c/exams/?pick=1";
+
+  function stemToken(t) {
+    t = String(t || "");
+    if (t.charAt(0) === "و" && t.length - 1 >= 3) t = t.slice(1);
+    var prefs = ["بال", "فال", "لل", "ال"];
+    for (var i = 0; i < prefs.length; i++) {
+      var p = prefs[i];
+      if (t.indexOf(p) === 0 && t.length - p.length >= 3) {
+        t = t.slice(p.length);
+        break;
+      }
+    }
+    return SYN[t] || t;
+  }
+
+  function tokensOf(s) {
+    return norm(s).split(" ").filter(Boolean).map(stemToken).filter(function (t) {
+      return t && !STOP[t];
+    });
+  }
+
+  function tokenHit(token, bag) {
+    if (!token) return false;
+    if (bag.indexOf(token) >= 0) return true;
+    if (token.length < 4) return false;
+    for (var i = 0; i < bag.length; i++) {
+      if (bag[i].length >= 4 && (bag[i].indexOf(token) === 0 || token.indexOf(bag[i]) === 0)) return true;
+    }
+    return false;
+  }
+
   function esc(s) {
     return String(s).replace(/[&<>"']/g, function (c) {
       return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
@@ -76,8 +121,11 @@
   }
 
   products.forEach(function (p) {
+    p.n = safeText(p.n);
     p._s = norm([p.n, p.c, p.k || "", p.d || ""].join(" "));
     p._n = norm(p.n);
+    p._toks = tokensOf([p.n, p.c, p.k || "", p.d || ""].join(" "));
+    p._ntoks = tokensOf(p.n);
   });
 
   var PATHS = [
@@ -171,7 +219,7 @@
     if (c === "تنفيذ الاستراتيجيات" || has(n, ["استراتيجيه"])) return "استراتيجيات تدريس";
     if (c === "الأداء الوظيفي" || has(n, ["اداء وظيفي", "ملف الانجاز"])) return "الأداء الوظيفي";
     if (c === "البرامج" || has(n, ["برنامج "])) return "برامج مدرسية";
-    if (c === "الباقات والبرامج" || c === "نافس المتوسط" || c === "منصات نافس" || has(n, ["نافس", "تحسين"])) return "نافس وخطط مدرسية";
+    if (c === "الباقات والبرامج" || c === "نافس المتوسط" || c === "منصات نافس" || has(n, ["نافس"])) return "نافس وخطط مدرسية";
     if (c === "الملازم") return "ملازم مراجعة";
     if (c === "الاختبارات المركزية") return "اختبارات مركزية";
     if (c === "تدريبات موهبة") return "تدريبات موهبة";
@@ -227,22 +275,73 @@
   }
 
   function searchAll(q) {
-    var nq = norm(q);
-    if (!nq) return [];
-    var terms = nq.split(" ").filter(Boolean);
+    var terms = tokensOf(q);
+    if (!terms.length) return [];
     var scored = [];
     products.forEach(function (p) {
-      for (var i = 0; i < terms.length; i++) {
-        if (p._s.indexOf(terms[i]) < 0) return;
-      }
-      var score = 0;
-      if (p._n.indexOf(nq) >= 0) score += 8;
-      if (p._n.indexOf(terms[0]) === 0) score += 3;
-      terms.forEach(function (t) { if (p._n.indexOf(t) >= 0) score += 2; });
+      var matched = 0;
+      var nameHits = 0;
+      terms.forEach(function (t) {
+        var inAll = tokenHit(t, p._toks) || p._s.indexOf(t) >= 0;
+        var inName = tokenHit(t, p._ntoks) || p._n.indexOf(t) >= 0;
+        if (inAll || inName) matched++;
+        if (inName) nameHits++;
+      });
+      if (!matched) return;
+      var score = matched * 12 + nameHits * 5;
+      if (matched === terms.length) score += 8;
+      if (p._n.indexOf(norm(q)) >= 0) score += 6;
       scored.push({ p: p, score: score });
     });
     scored.sort(function (a, b) { return b.score - a.score || a.p.p - b.p.p; });
     return scored.map(function (x) { return x.p; });
+  }
+
+  function sameTokens(a, b) {
+    if (a.length !== b.length || !a.length) return false;
+    var aa = a.slice().sort().join(" ");
+    var bb = b.slice().sort().join(" ");
+    return aa === bb;
+  }
+
+  function containsAll(hay, needles) {
+    return needles.every(function (t) { return hay.indexOf(t) >= 0; });
+  }
+
+  function isCampaignQuery(q) {
+    var n = norm(q);
+    var toks = tokensOf(q);
+    if (toks.indexOf("اعلان") >= 0) return true;
+    if (n.indexOf("صفحه حمله") >= 0 || n.indexOf("صفحه هبوط") >= 0) return true;
+    if (n.indexOf("تسويق متجر") >= 0) return true;
+    if (toks.indexOf("حمله") >= 0 && (toks.indexOf("صفحه") >= 0 || toks.indexOf("اعلان") >= 0 || toks.length <= 2)) return true;
+    return false;
+  }
+
+  function routeQuery(q) {
+    var qt = tokensOf(q);
+    if (!qt.length) return null;
+    var i, path, cat, kind;
+    for (i = 0; i < PATHS.length; i++) {
+      path = PATHS[i];
+      if (sameTokens(qt, tokensOf(path.label)) || sameTokens(qt, tokensOf(path.label.replace("/", " ")))) {
+        return { type: "path", id: path.id };
+      }
+    }
+    var cats = uniq(products.map(function (p) { return p.c; }));
+    for (i = 0; i < cats.length; i++) {
+      cat = cats[i];
+      var ct = tokensOf(cat);
+      if (sameTokens(qt, ct) || (qt.length >= 2 && containsAll(ct, qt) && qt.length >= ct.length - 1)) {
+        return { type: "category", id: cat };
+      }
+    }
+    var kinds = uniq(products.map(function (p) { return p._kind; }));
+    for (i = 0; i < kinds.length; i++) {
+      kind = kinds[i];
+      if (sameTokens(qt, tokensOf(kind))) return { type: "kind", id: kind };
+    }
+    return null;
   }
 
   var state = {
@@ -250,7 +349,9 @@
     stack: [],
     pool: products.slice(),
     asked: {},
-    mode: "guide"
+    mode: "guide",
+    shown: MAX_CARDS,
+    route: null
   };
 
   var root, fab, panel, body, input;
@@ -261,8 +362,18 @@
     return d.firstElementChild;
   }
 
+  function renderCampaignCard() {
+    return '<div class="dsa-cards"><article class="dsa-card dsa-campaign">'
+      + "<div><h3>صفحة حملة إعلانية لمتجرك</h3>"
+      + '<p class="dsa-empty">اختر تصميمك من 6 تصاميم فاخرة — من 149 ريال</p>'
+      + '<a class="dsa-buy" href="' + CAMP_URL + '" target="_blank" rel="noopener" data-id="campaign-pages">عرض الخدمة</a> '
+      + '<a class="dsa-buy" href="' + PICK_URL + '" data-id="campaign-pick">جرّب التصاميم</a>'
+      + "</div></article></div>";
+  }
+
   function renderCards(list, note) {
-    var show = rank(list).slice(0, MAX_CARDS);
+    var ranked = state.mode === "search" ? list : rank(list);
+    var show = ranked.slice(0, state.shown || MAX_CARDS);
     var html = "";
     if (note) html += '<p class="dsa-msg">' + esc(note) + "</p>";
     if (!show.length) {
@@ -272,7 +383,7 @@
       show.forEach(function (p) {
         var disc = p.b && p.b > p.p;
         html += '<article class="dsa-card">'
-          + '<img src="' + p.img + '" alt="" loading="lazy" decoding="async">'
+          + '<img src="' + esc(p.img) + '" alt="" loading="lazy" decoding="async">'
           + "<div><h3>" + esc(safeText(p.n)) + "</h3>"
           + '<div class="dsa-price"><span class="now">' + fmt(p.p) + " ر.س</span>"
           + (disc ? '<span class="was">' + fmt(p.b) + " ر.س</span>" : "")
@@ -281,8 +392,8 @@
           + "</div></article>";
       });
       html += "</div>";
-      if (list.length > show.length) {
-        html += '<p class="dsa-empty">عرضنا أقرب ' + show.length + " من " + list.length + " نتيجة. تقدر تضيّق البحث من الخانة فوق.</p>";
+      if (ranked.length > show.length) {
+        html += '<button type="button" class="dsa-more" data-more="1">عرض المزيد</button>';
       }
     }
     return html;
@@ -368,8 +479,27 @@
 
     if (state.mode === "search") {
       var q = input.value.trim();
-      var found = searchAll(q);
       html += '<div class="dsa-msg">نتائج البحث عن «' + esc(q) + "»</div>";
+      if (isCampaignQuery(q)) {
+        html += '<div class="dsa-msg">خدمة صفحات الحملات والهبوط لمتجرك:</div>';
+        html += renderCampaignCard();
+        body.innerHTML = html;
+        return;
+      }
+      if (state.route && state.route.type === "path") {
+        var path = PATHS.filter(function (p) { return p.id === state.route.id; })[0];
+        html += '<div class="dsa-msg">' + esc(path ? path.q : "وش النوع اللي تبيه؟") + "</div>";
+        var kinds = uniq(state.pool.map(function (p) { return p._kind; })).filter(Boolean);
+        if (kinds.length >= 2 && state.pool.length > MAX_CARDS) {
+          html += choiceButtons(kinds.map(function (k) { return { id: k, label: k }; }));
+          body.dataset.facet = "kind";
+        } else {
+          html += renderCards(state.pool, "هذي أقرب المنتجات:");
+        }
+        body.innerHTML = html;
+        return;
+      }
+      var found = state.route ? state.pool : searchAll(q);
       html += renderCards(found, found.length ? "هذي أقرب المنتجات لاسمك:" : "");
       body.innerHTML = html;
       return;
@@ -401,6 +531,8 @@
     state.stack = [];
     state.pool = products.slice();
     state.asked = {};
+    state.shown = MAX_CARDS;
+    state.route = null;
     if (input) input.value = "";
     paint();
   }
@@ -503,6 +635,12 @@
     body.addEventListener("click", function (e) {
       var back = e.target.closest("[data-back]");
       if (back) { goBack(); return; }
+      var more = e.target.closest("[data-more]");
+      if (more) {
+        state.shown = (state.shown || MAX_CARDS) + MAX_CARDS;
+        paint();
+        return;
+      }
       var btn = e.target.closest(".dsa-choice");
       if (btn) { applyChoice(btn.getAttribute("data-val")); return; }
       var buy = e.target.closest(".dsa-buy");
@@ -510,8 +648,26 @@
     });
     input.addEventListener("input", function () {
       var q = input.value.trim();
-      if (!q) { state.mode = "guide"; paint(); return; }
+      state.shown = MAX_CARDS;
+      state.route = null;
+      if (!q) { state.mode = "guide"; state.stack = []; state.pool = products.slice(); paint(); return; }
       state.mode = "search";
+      var routed = isCampaignQuery(q) ? null : routeQuery(q);
+      state.route = routed;
+      if (routed && routed.type === "path") {
+        state.stack = [{ path: routed.id, label: routed.id }];
+        state.pool = products.filter(function (p) { return p._aud[routed.id]; });
+        state.asked = {};
+      } else if (routed && routed.type === "category") {
+        state.stack = [];
+        state.pool = products.filter(function (p) { return p.c === routed.id; });
+      } else if (routed && routed.type === "kind") {
+        state.stack = [];
+        state.pool = products.filter(function (p) { return p._kind === routed.id; });
+      } else {
+        state.stack = [];
+        state.pool = products.slice();
+      }
       paint();
     });
     document.addEventListener("keydown", function (e) {
