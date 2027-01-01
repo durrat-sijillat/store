@@ -458,7 +458,18 @@
     }
 
     if (path === "platforms") {
-      if (!state.asked.kind) q = questionFrom(pool, "kind", "أي منصة تناسبك؟", function (p) { return p._kind; }, ["منصات واشتراكات", "نافس وخطط مدرسية", "خدمات تعليمية", "قدرات وتحصيلي", "إنجليزي"]);
+      if (!state.asked.kind) {
+        return {
+          key: "kind",
+          q: "أي منصة تناسبك؟",
+          options: [
+            { id: "platforms-students", label: "منصات الطلاب والمعلمين" },
+            { id: "platforms-school", label: "منصات الإدارة والمدرسة" },
+            { id: "platforms-roles", label: "منصات الأدوار" },
+            { id: "نافس وخطط مدرسية", label: "نافس وخطط مدرسية" }
+          ]
+        };
+      }
       return q;
     }
 
@@ -552,8 +563,25 @@
     fab.setAttribute("aria-expanded", "false");
   }
 
+  function openPlatformsSection(hash) {
+    hash = hash || "#platforms";
+    closePanel();
+    if (location.hash !== hash) location.hash = hash;
+    else if (window.__DURRA__ && typeof window.__DURRA__.restorePlatformScroll === "function") {
+      window.__DURRA__.restorePlatformScroll(false);
+    }
+  }
+
   function applyChoice(val) {
     track("assistant_choice", { value: val, depth: state.stack.length });
+    if (val === "platforms" || val === "منصات واشتراكات") {
+      openPlatformsSection("#platforms");
+      return;
+    }
+    if (val === "platforms-students" || val === "platforms-school" || val === "platforms-roles") {
+      openPlatformsSection("#" + val);
+      return;
+    }
     if (!state.stack.length) {
       var path = PATHS.filter(function (p) { return p.id === val; })[0];
       if (!path) return;
@@ -655,6 +683,10 @@
       var routed = isCampaignQuery(q) ? null : routeQuery(q);
       state.route = routed;
       if (routed && routed.type === "path") {
+        if (routed.id === "platforms") {
+          openPlatformsSection("#platforms");
+          return;
+        }
         state.stack = [{ path: routed.id, label: routed.id }];
         state.pool = products.filter(function (p) { return p._aud[routed.id]; });
         state.asked = {};
@@ -662,6 +694,10 @@
         state.stack = [];
         state.pool = products.filter(function (p) { return p.c === routed.id; });
       } else if (routed && routed.type === "kind") {
+        if (routed.id === "منصات واشتراكات") {
+          openPlatformsSection("#platforms");
+          return;
+        }
         state.stack = [];
         state.pool = products.filter(function (p) { return p._kind === routed.id; });
       } else {

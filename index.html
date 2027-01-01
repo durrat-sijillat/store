@@ -352,7 +352,7 @@ footer .fs{color:var(--gold2);font-size:13px;margin-bottom:12px}
 .dp-goal.is-active .dp-goal-cue{color:#fff}
 
 .dp-hint{margin-top:18px;padding:14px 18px;border-radius:14px;background:rgba(251,248,241,.04);border:1px dashed rgba(201,162,74,.32);color:#d5d9e2;font-size:14.5px;text-align:center}
-.dp-stage{margin-top:26px;padding-top:24px;border-top:1px solid rgba(201,162,74,.28)}
+.dp-stage{margin-top:26px;padding-top:24px;border-top:1px solid rgba(201,162,74,.28);scroll-margin-top:68px}
 .dp-stage[hidden]{display:none}
 .dp-stage-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:20px}
 .dp-stage-head{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px}
@@ -1047,46 +1047,124 @@ function setPlatformGoal(key, opts){
   if(opts.updateHash && location.hash !== g.hash){
     history.replaceState(null, '', g.hash);
   }
-  if(opts.scrollToSection){
-    var sec = document.getElementById('platforms');
-    if(sec){
-      var y = sec.getBoundingClientRect().top + window.pageYOffset - 68;
-      window.scrollTo({ top: Math.max(0, y), behavior: opts.instant ? 'auto' : 'smooth' });
-    }
-  } else if(opts.scrollToStage){
-    var sy = dpStage.getBoundingClientRect().top + window.pageYOffset - 80;
-    window.scrollTo({ top: Math.max(0, sy), behavior: 'smooth' });
+  if(opts.scrollToSection || opts.scrollToStage || opts.scrollToGroup){
+    scrollPlatformTarget(!!opts.instant, opts.scrollToStage || opts.scrollToGroup ? 'group' : 'section');
+    startPlatformScrollRestore();
   }
+}
+
+function isPlatformHash(hash){
+  return hash === '#platforms' || /^#platforms-(students|school|roles)$/.test(hash || '');
+}
+
+function platformStickyOffset(el){
+  var margin = el ? parseFloat(getComputedStyle(el).scrollMarginTop) : NaN;
+  if(!isNaN(margin) && margin > 0) return margin;
+  var header = document.querySelector('header');
+  return header ? Math.round(header.getBoundingClientRect().height) : 68;
+}
+
+function platformScrollElement(prefer){
+  var groupHash = /^#platforms-(students|school|roles)$/.test(location.hash);
+  if((prefer === 'group' || groupHash) && dpStage && !dpStage.hidden) return dpStage;
+  return document.getElementById('platforms');
+}
+
+var platScrollSilentUntil = 0;
+function scrollPlatformTarget(instant, prefer){
+  var el = platformScrollElement(prefer);
+  if(!el) return;
+  var y = el.getBoundingClientRect().top + window.pageYOffset - platformStickyOffset(el);
+  platScrollSilentUntil = Date.now() + 140;
+  window.scrollTo({ top: Math.max(0, y), behavior: instant ? 'auto' : 'smooth' });
+}
+
+var platRestore = { on:false, user:false, ro:null, timer:null };
+function stopPlatformScrollRestore(){
+  platRestore.on = false;
+  if(platRestore.ro){ platRestore.ro.disconnect(); platRestore.ro = null; }
+  if(platRestore.timer){ clearTimeout(platRestore.timer); platRestore.timer = null; }
+  window.removeEventListener('wheel', onPlatformRestoreUser, true);
+  window.removeEventListener('touchmove', onPlatformRestoreUser, true);
+  window.removeEventListener('keydown', onPlatformRestoreKey, true);
+}
+function onPlatformRestoreUser(){
+  if(!platRestore.on) return;
+  platRestore.user = true;
+  stopPlatformScrollRestore();
+}
+function onPlatformRestoreKey(e){
+  if(!e) return;
+  var k = e.key;
+  if(k === 'ArrowUp' || k === 'ArrowDown' || k === 'PageUp' || k === 'PageDown' || k === 'Home' || k === 'End' || k === ' ' || k === 'Spacebar'){
+    onPlatformRestoreUser();
+  }
+}
+function startPlatformScrollRestore(){
+  stopPlatformScrollRestore();
+  if(!isPlatformHash(location.hash)) return;
+  platRestore.on = true;
+  platRestore.user = false;
+  window.addEventListener('wheel', onPlatformRestoreUser, true);
+  window.addEventListener('touchmove', onPlatformRestoreUser, true);
+  window.addEventListener('keydown', onPlatformRestoreKey, true);
+  if(window.ResizeObserver){
+    platRestore.ro = new ResizeObserver(function(){
+      if(!platRestore.on || platRestore.user || !isPlatformHash(location.hash)) return;
+      scrollPlatformTarget(true);
+    });
+    platRestore.ro.observe(document.documentElement);
+    var watch = ['platforms','central-exams','examGrid','categories','featured','products','dp-stage','dp-grid'];
+    for(var i=0;i<watch.length;i++){
+      var node = document.getElementById(watch[i]);
+      if(node) platRestore.ro.observe(node);
+    }
+  }
+  platRestore.timer = setTimeout(stopPlatformScrollRestore, 2000);
+}
+
+function restorePlatformDeepLink(instant){
+  if(!isPlatformHash(location.hash)) return false;
+  handlePlatformHash(true);
+  scrollPlatformTarget(instant !== false);
+  startPlatformScrollRestore();
+  return true;
 }
 
 dpGoalBtns.forEach(function(btn){
   btn.addEventListener('click', function(){
-    setPlatformGoal(btn.getAttribute('data-goal'), { updateHash: true, scrollToStage: window.innerWidth < 760 });
+    setPlatformGoal(btn.getAttribute('data-goal'), { updateHash: true, scrollToGroup: true });
   });
 });
 
 if(dpBack){
   dpBack.addEventListener('click', function(){
     setPlatformGoal(null, { updateHash: true });
-    var sec = document.getElementById('platforms');
-    if(sec){
-      var y = sec.getBoundingClientRect().top + window.pageYOffset - 68;
-      window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
-    }
+    scrollPlatformTarget(false, 'section');
+    startPlatformScrollRestore();
   });
 }
 
 if(dpSwitch){
   dpSwitch.addEventListener('click', function(e){
     var b = e.target.closest('[data-switch-goal]');
-    if(b) setPlatformGoal(b.getAttribute('data-switch-goal'), { updateHash: true, scrollToStage: true });
+    if(b) setPlatformGoal(b.getAttribute('data-switch-goal'), { updateHash: true, scrollToGroup: true });
   });
 }
 
 function handlePlatformHash(instant){
-  var m = location.hash.match(/^#platforms-(students|school|roles)$/);
+  var hash = location.hash;
+  if(hash === '#platforms'){
+    setPlatformGoal(null, { updateHash: false });
+    if(!instant){
+      scrollPlatformTarget(false, 'section');
+      startPlatformScrollRestore();
+    }
+    return true;
+  }
+  var m = hash.match(/^#platforms-(students|school|roles)$/);
   if(m){
-    setPlatformGoal(m[1], { updateHash: false, scrollToSection: true, instant: !!instant });
+    setPlatformGoal(m[1], { updateHash: false, scrollToGroup: !instant, instant: !!instant });
     return true;
   }
   return false;
@@ -1162,7 +1240,7 @@ $('#resetFilters').onclick=function(){ state.q=''; $('#q').value=''; state.sale=
 
 function goProducts(cat){
   if(cat==='__custom'){ document.getElementById('custom').scrollIntoView({behavior:'smooth'}); return; }
-  if(cat==='__platforms'){ document.getElementById('platforms').scrollIntoView({behavior:'smooth'}); return; }
+  if(cat==='__platforms'){ if(location.hash !== '#platforms') location.hash = '#platforms'; else restorePlatformDeepLink(false); return; }
   state.q=''; $('#q').value=''; state.sale=false; state.cat = cat || 'الكل'; apply();
   var el=document.getElementById('products'); var y = el.getBoundingClientRect().top + window.pageYOffset - 64; window.scrollTo({top:y, behavior:'smooth'});
 }
@@ -1186,7 +1264,9 @@ $('#allSub').textContent = P.length + ' منتجًا وخدمة رقمية — �
 $('#whyCount').textContent = P.length;
 apply();
 if(location.hash==='#exams' || location.hash==='#central-exams-filter'){ goProducts('الاختبارات المركزية'); }
-window.__DURRA__ = {total:P.length, state:state, apply:apply, setPlatformGoal:setPlatformGoal};
+restorePlatformDeepLink(true);
+window.addEventListener('load', function(){ restorePlatformDeepLink(true); });
+window.__DURRA__ = {total:P.length, state:state, apply:apply, setPlatformGoal:setPlatformGoal, restorePlatformScroll:restorePlatformDeepLink};
 })();
 </script>
 <script>
