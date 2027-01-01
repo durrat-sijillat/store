@@ -125,41 +125,6 @@
     return url;
   }
 
-  function startCountdown(endDate) {
-    var box = $('countdown');
-    if (!box) return;
-    if (!endDate) {
-      box.classList.remove('on');
-      box.hidden = true;
-      return;
-    }
-    var end = new Date(endDate);
-    if (isNaN(end.getTime())) {
-      box.hidden = true;
-      return;
-    }
-    box.hidden = false;
-    box.classList.add('on');
-    function tick() {
-      var diff = end.getTime() - Date.now();
-      if (diff <= 0) {
-        box.hidden = true;
-        box.classList.remove('on');
-        return;
-      }
-      var sec = Math.floor(diff / 1000);
-      var days = Math.floor(sec / 86400); sec -= days * 86400;
-      var hours = Math.floor(sec / 3600); sec -= hours * 3600;
-      var mins = Math.floor(sec / 60); sec -= mins * 60;
-      setText('cdDays', String(days));
-      setText('cdHours', String(hours));
-      setText('cdMins', String(mins));
-      setText('cdSecs', String(sec));
-      setTimeout(tick, 1000);
-    }
-    tick();
-  }
-
   function syncOfferBand(cfg) {
     var offerBand = $('offerBand');
     if (!offerBand) return;
@@ -382,7 +347,6 @@
         offer.textContent = '';
       }
     }
-    startCountdown(cfg.endDate || '');
     syncOfferBand(cfg);
 
     var grid = $('productGrid');
