@@ -4,7 +4,7 @@ import { listProjects, loadProject, saveProject, deleteProject, getActiveId, set
 import { isAiSceneGenerationEnabled } from './ai-provider.js';
 import { speakArabic, stopSpeak, SceneRecorder, blobToDataUrl, speechAvailable } from './voice.js';
 import { mixProjectAudio, MOOD_OPTIONS } from './audio.js';
-import { drawFrame, loadFonts, loadLogo, totalDuration, sceneAt, SIZES, GRADES } from './engine.js';
+import { drawFrame, loadFonts, loadLogo, loadImage, totalDuration, sceneAt, SIZES, GRADES } from './engine.js';
 import { exportProjectMp4, detectExportCaps } from './export.js';
 
 const $ = (id) => document.getElementById(id);
@@ -70,7 +70,11 @@ function sanitize(raw) {
     transition: ['dissolve', 'leak', 'zoomblur', 'shimmer', 'slide'].includes(s.transition) ? s.transition : 'dissolve',
     textAnim: ['words', 'shimmer', 'mask'].includes(s.textAnim) ? s.textAnim : 'words',
     visual: ['cinematic', 'phone', 'endcard', 'image'].includes(s.visual) ? s.visual : 'cinematic',
-    image: typeof s.image === 'string' && /^data:image\/(png|jpeg|webp|gif);base64,/.test(s.image) ? s.image : null,
+    layout: ['hero', 'product', 'counter', 'phone', 'endcard'].includes(s.layout) ? s.layout : (s.visual === 'endcard' ? 'endcard' : 'hero'),
+    motif: ['documents', 'check', 'chart', 'clock', 'gift', 'book', 'star', 'quote'].includes(s.motif) ? s.motif : 'documents',
+    counterTo: Number.isFinite(Number(s.counterTo)) ? Number(s.counterTo) : null,
+    counterLabel: String(s.counterLabel || '').slice(0, 80),
+    image: typeof s.image === 'string' && (/^data:image\/(png|jpeg|webp|gif);base64,/.test(s.image) || /^assets\/[A-Za-z0-9_./-]+$/.test(s.image)) ? s.image : null,
     video: typeof s.video === 'string' && s.video.startsWith('data:video/') ? s.video : null,
     logo: typeof s.logo === 'string' && s.logo.startsWith('data:image/') ? s.logo : null,
     voiceAudio: typeof s.voiceAudio === 'string' && s.voiceAudio.startsWith('data:audio/') ? s.voiceAudio : null,
@@ -579,7 +583,7 @@ function bind() {
     if (state.project.scenes.length >= 40) return notify('الحد الأعلى ٤٠ مشهدًا.');
     state.project.scenes.push({
       title: 'مشهد جديد', text: 'سطر قصير هنا', voiceText: 'سطر قصير هنا',
-      duration: 5, camera: 'push-in', transition: 'dissolve', textAnim: 'words', visual: 'cinematic',
+      duration: 5, camera: 'push-in', transition: 'dissolve', textAnim: 'words', visual: 'cinematic', layout: 'hero', motif: 'documents',
     });
     scheduleSave();
     select(state.project.scenes.length - 1);
@@ -620,7 +624,7 @@ function bind() {
     state.project = sanitize({
       title: 'مشروع جديد', idea: '', kind: 'promo', dialect: 'formal', ratio: 'vertical',
       grade: 'gold', mood: 'luxury', letterbox: true, musicSource: 'procedural',
-      scenes: [{ title: 'فكرتك هنا', text: 'اكتب سطرًا قصيرًا', voiceText: 'اكتب سطرًا قصيرًا', duration: 5, camera: 'push-in', transition: 'dissolve', textAnim: 'words', visual: 'cinematic' }],
+      scenes: [{ title: 'فكرتك هنا', text: 'اكتب سطرًا قصيرًا', voiceText: 'اكتب سطرًا قصيرًا', duration: 5, camera: 'push-in', transition: 'dissolve', textAnim: 'words', visual: 'cinematic', layout: 'hero', motif: 'documents' }],
     });
     state.current = 0;
     state.position = 0;
@@ -656,14 +660,20 @@ async function boot() {
   bind();
   await loadFonts();
   await loadLogo('assets/durra-logo.png');
+  await Promise.all([
+    'assets/products/p1.webp', 'assets/products/p2.webp', 'assets/products/p3.webp',
+    'assets/products/p4.webp', 'assets/products/campaign-phone.jpg', 'assets/products/rukhsa-og.jpg',
+  ].map((src) => loadImage(src)));
   try {
     const active = await getActiveId();
     if (active) {
       const rec = await loadProject(active);
       if (rec?.data) {
+        const titles = (rec.data.scenes || []).map((s) => s.title).join('|');
+        const oldDefault = titles === 'فخامة التوثيق|سجلات جاهزة|منصات ذكية|ابدأ الآن' && !(rec.data.scenes || []).some((s) => s.layout);
         state.projectId = rec.id;
         state.projectName = rec.name || rec.data.title;
-        state.project = sanitize(rec.data);
+        state.project = sanitize(oldDefault ? defaultProject() : rec.data);
       }
     }
   } catch (e) {

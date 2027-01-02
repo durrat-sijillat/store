@@ -1,4 +1,4 @@
-/** Cinematic canvas renderer: camera, depth, grade, type, transitions. */
+/** Luxury cinematic canvas renderer. */
 
 import { clamp } from './arabic.js';
 
@@ -13,29 +13,25 @@ export const GRADES = {
     name: 'ذهبي دافئ',
     bg0: '#1a1208', bg1: '#0C1E3C', bg2: '#10294E',
     cream: '#FBF8F1', gold: '#C9A24A', gold2: '#B98A2F',
-    accent: '#E6C878', ink: '#FBF8F1', mute: '#d9c9a3',
-    overlay: 'rgba(185,138,47,0.12)', vignette: 0.55,
+    ink: '#FBF8F1', mute: '#e6d7b0', overlay: 'rgba(185,138,47,0.10)', vignette: 0.5,
   },
   navy: {
     name: 'كحلي فاخر',
     bg0: '#071226', bg1: '#0C1E3C', bg2: '#10294E',
     cream: '#FBF8F1', gold: '#C9A24A', gold2: '#B98A2F',
-    accent: '#C9A24A', ink: '#FBF8F1', mute: '#c5d0e0',
-    overlay: 'rgba(12,30,60,0.18)', vignette: 0.62,
+    ink: '#FBF8F1', mute: '#d5deea', overlay: 'rgba(12,30,60,0.14)', vignette: 0.56,
   },
   teal: {
     name: 'سينمائي تيل-أورانج',
     bg0: '#062026', bg1: '#0b2c34', bg2: '#1a140c',
     cream: '#FBF8F1', gold: '#E0A15A', gold2: '#C47A3A',
-    accent: '#3ec6c0', ink: '#FBF8F1', mute: '#cfe8e4',
-    overlay: 'rgba(20,90,90,0.16)', vignette: 0.58,
+    ink: '#FBF8F1', mute: '#d7efeC', overlay: 'rgba(20,90,90,0.12)', vignette: 0.52,
   },
   pearl: {
     name: 'أبيض لؤلؤي',
     bg0: '#FBF8F1', bg1: '#f3ead6', bg2: '#e7dcc4',
     cream: '#0C1E3C', gold: '#B98A2F', gold2: '#8d6a22',
-    accent: '#0C1E3C', ink: '#0C1E3C', mute: '#3d4a63',
-    overlay: 'rgba(255,255,255,0.08)', vignette: 0.28,
+    ink: '#0C1E3C', mute: '#3d4a63', overlay: 'rgba(255,255,255,0.06)', vignette: 0.22,
   },
 };
 
@@ -45,27 +41,29 @@ let logoImage = null;
 let grainCanvas = null;
 
 export function loadLogo(url) {
+  return loadImage(url).then((im) => { logoImage = im; return im; });
+}
+
+export function loadImage(url) {
   return new Promise((resolve) => {
-    const im = new Image();
-    im.onload = () => {
-      logoImage = im;
-      resolve(im);
-    };
+    if (!url) return resolve(null);
+    const cached = imageCache.get(url);
+    if (cached && cached.complete) return resolve(cached);
+    const im = cached || new Image();
+    im.onload = () => resolve(im);
     im.onerror = () => resolve(null);
-    im.src = url;
+    if (!cached) {
+      im.src = url;
+      imageCache.set(url, im);
+    }
   });
 }
 
 export async function loadFonts() {
   const faces = [
-    '700 72px Amiri',
-    '400 48px Amiri',
-    '700 64px "El Messiri"',
-    '600 48px "El Messiri"',
-    '700 56px "Reem Kufi"',
-    '500 40px Tajawal',
-    '700 40px Tajawal',
-    '600 42px "Noto Naskh Arabic"',
+    '700 180px Amiri', '700 96px Amiri', '400 64px Amiri',
+    '700 72px "El Messiri"', '600 56px "El Messiri"',
+    '700 64px "Reem Kufi"', '700 48px Tajawal', '600 48px "Noto Naskh Arabic"',
   ];
   await Promise.all(faces.map((f) => document.fonts.load(f).catch(() => {})));
   await document.fonts.ready;
@@ -89,7 +87,6 @@ function getVideo(url) {
     v.muted = true;
     v.playsInline = true;
     v.preload = 'auto';
-    v.crossOrigin = 'anonymous';
     videoCache.set(url, v);
   }
   return videoCache.get(url);
@@ -112,10 +109,7 @@ export function totalDuration(project) {
   return project.scenes.reduce((s, x) => s + Number(x.duration || 0), 0);
 }
 
-function ease(t) {
-  return t * t * (3 - 2 * t);
-}
-
+function ease(t) { return t * t * (3 - 2 * t); }
 function hash(n) {
   const x = Math.sin(n * 127.1) * 43758.5453;
   return x - Math.floor(x);
@@ -123,10 +117,10 @@ function hash(n) {
 
 function cameraTransform(kind, p, w, h) {
   const e = ease(p);
-  if (kind === 'pull-out') return { z: 1.18 - 0.16 * e, x: 0, y: 8 * e, r: 0 };
-  if (kind === 'pan') return { z: 1.12, x: (e - 0.5) * w * 0.06, y: 0, r: 0 };
-  if (kind === 'orbit') return { z: 1.1 + 0.04 * Math.sin(e * Math.PI), x: Math.sin(e * Math.PI) * w * 0.035, y: Math.cos(e * Math.PI) * 10, r: (e - 0.5) * 0.03 };
-  return { z: 1.02 + 0.16 * e, x: 0, y: -10 * e, r: 0 }; // push-in
+  if (kind === 'pull-out') return { z: 1.16 - 0.14 * e, x: 0, y: 10 * e, r: 0 };
+  if (kind === 'pan') return { z: 1.1, x: (e - 0.5) * w * 0.07, y: Math.sin(e * Math.PI) * 8, r: 0 };
+  if (kind === 'orbit') return { z: 1.08 + 0.05 * Math.sin(e * Math.PI), x: Math.sin(e * Math.PI) * w * 0.04, y: Math.cos(e * Math.PI * 0.8) * 14, r: (e - 0.5) * 0.035 };
+  return { z: 1.0 + 0.14 * e, x: 0, y: -12 * e, r: 0 };
 }
 
 function drawCover(ctx, media, x, y, w, h, zoom, ox, oy) {
@@ -139,19 +133,25 @@ function drawCover(ctx, media, x, y, w, h, zoom, ox, oy) {
   ctx.drawImage(media, x + (w - dw) / 2 + ox, y + (h - dh) / 2 + oy, dw, dh);
 }
 
-function geometricPattern(ctx, w, h, color, alpha) {
+function arabesque(ctx, w, h, color, alpha, t) {
   ctx.save();
   ctx.globalAlpha = alpha;
   ctx.strokeStyle = color;
-  ctx.lineWidth = 1.2;
-  const step = Math.min(w, h) / 9;
+  ctx.lineWidth = 1.4;
+  const step = Math.min(w, h) / 7;
+  const drift = Math.sin(t * 0.25) * 8;
   for (let y = -step; y < h + step; y += step) {
     for (let x = -step; x < w + step; x += step) {
+      const cx = x + step / 2 + drift;
+      const cy = y + step / 2;
       ctx.beginPath();
-      ctx.moveTo(x, y + step / 2);
-      ctx.lineTo(x + step / 2, y);
-      ctx.lineTo(x + step, y + step / 2);
-      ctx.lineTo(x + step / 2, y + step);
+      for (let k = 0; k < 8; k++) {
+        const a = (Math.PI / 4) * k;
+        const r = k % 2 ? step * 0.18 : step * 0.34;
+        const px = cx + Math.cos(a) * r;
+        const py = cy + Math.sin(a) * r;
+        if (k === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
       ctx.closePath();
       ctx.stroke();
     }
@@ -159,14 +159,15 @@ function geometricPattern(ctx, w, h, color, alpha) {
   ctx.restore();
 }
 
-function bokeh(ctx, w, h, t, gold) {
+function particles(ctx, w, h, t, gold, depth) {
   ctx.save();
-  for (let i = 0; i < 18; i++) {
-    const px = hash(i + 2) * w;
-    const py = ((hash(i + 9) * h) + t * (12 + i)) % (h + 80) - 40;
-    const r = 8 + hash(i + 4) * 28;
+  const n = depth === 'far' ? 22 : 14;
+  for (let i = 0; i < n; i++) {
+    const px = hash(i + 3 + depth.length) * w;
+    const py = (hash(i + 11) * h + t * (depth === 'far' ? 10 : 22)) % (h + 60) - 30;
+    const r = (depth === 'far' ? 3 : 7) + hash(i + 5) * (depth === 'far' ? 6 : 16);
     const g = ctx.createRadialGradient(px, py, 0, px, py, r);
-    g.addColorStop(0, gold + '55');
+    g.addColorStop(0, gold + (depth === 'far' ? '66' : '99'));
     g.addColorStop(1, gold + '00');
     ctx.fillStyle = g;
     ctx.beginPath();
@@ -179,33 +180,17 @@ function bokeh(ctx, w, h, t, gold) {
 function lightLeak(ctx, w, h, t, strength) {
   ctx.save();
   ctx.globalCompositeOperation = 'screen';
-  const x = w * (0.15 + 0.7 * ((Math.sin(t * 0.35) + 1) / 2));
-  const g = ctx.createRadialGradient(x, h * 0.2, 10, x, h * 0.25, w * 0.55);
-  g.addColorStop(0, `rgba(255, 210, 120, ${0.28 * strength})`);
-  g.addColorStop(0.45, `rgba(255, 140, 60, ${0.1 * strength})`);
+  const x = w * (0.2 + 0.6 * ((Math.sin(t * 0.35) + 1) / 2));
+  const g = ctx.createRadialGradient(x, h * 0.18, 10, x, h * 0.22, w * 0.55);
+  g.addColorStop(0, `rgba(255, 214, 130, ${0.26 * strength})`);
   g.addColorStop(1, 'rgba(255,140,60,0)');
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, w, h);
   ctx.restore();
 }
 
-function flare(ctx, w, h, t) {
-  ctx.save();
-  ctx.globalCompositeOperation = 'screen';
-  const x = w * 0.72;
-  const y = h * 0.18 + Math.sin(t * 0.4) * 12;
-  const g = ctx.createRadialGradient(x, y, 2, x, y, 90);
-  g.addColorStop(0, 'rgba(255,244,210,0.55)');
-  g.addColorStop(1, 'rgba(255,244,210,0)');
-  ctx.fillStyle = g;
-  ctx.beginPath();
-  ctx.arc(x, y, 90, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.restore();
-}
-
 function vignette(ctx, w, h, amount) {
-  const g = ctx.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.25, w / 2, h / 2, Math.max(w, h) * 0.72);
+  const g = ctx.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.28, w / 2, h / 2, Math.max(w, h) * 0.74);
   g.addColorStop(0, 'rgba(0,0,0,0)');
   g.addColorStop(1, `rgba(0,0,0,${amount})`);
   ctx.fillStyle = g;
@@ -223,11 +208,11 @@ function grain(ctx, w, h, frame) {
   for (let i = 0; i < img.data.length; i += 4) {
     const n = hash(frame * 13 + i) * 255;
     img.data[i] = img.data[i + 1] = img.data[i + 2] = n;
-    img.data[i + 3] = 28;
+    img.data[i + 3] = 26;
   }
   g.putImageData(img, 0, 0);
   ctx.save();
-  ctx.globalAlpha = 0.18;
+  ctx.globalAlpha = 0.16;
   ctx.drawImage(grainCanvas, 0, 0, w, h);
   ctx.restore();
 }
@@ -247,89 +232,6 @@ function wrapLines(ctx, text, width) {
   return lines;
 }
 
-function drawGoldText(ctx, text, x, y, size, shimmer) {
-  ctx.save();
-  ctx.font = `700 ${size}px Amiri, "Noto Naskh Arabic", serif`;
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.direction = 'rtl';
-  const safeX = Number.isFinite(x) ? x : 0;
-  const safeY = Number.isFinite(y) ? y : 0;
-  const phase = Number.isFinite(shimmer) ? shimmer : 0;
-  const grad = ctx.createLinearGradient(safeX - 200, safeY, safeX + 200, safeY);
-  const shift = clamp((Math.sin(phase) + 1) / 2, 0.08, 0.92);
-  grad.addColorStop(0, '#8d6a22');
-  grad.addColorStop(shift, '#F3E3B0');
-  grad.addColorStop(1, '#C9A24A');
-  ctx.fillStyle = grad;
-  ctx.shadowColor = 'rgba(201,162,74,0.45)';
-  ctx.shadowBlur = 18;
-  ctx.fillText(text, safeX, safeY);
-  ctx.restore();
-}
-
-function drawBody(ctx, text, x, y, width, size, color, maxLines = 3) {
-  ctx.save();
-  ctx.font = `600 ${size}px "El Messiri", Tajawal, sans-serif`;
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'top';
-  ctx.direction = 'rtl';
-  ctx.fillStyle = color;
-  const lines = wrapLines(ctx, text, width).slice(0, maxLines);
-  lines.forEach((ln, i) => ctx.fillText(ln, x, y + i * size * 1.45, width));
-  ctx.restore();
-  return lines.length * size * 1.45;
-}
-
-function drawWordsReveal(ctx, text, x, y, width, size, color, progress) {
-  const words = String(text || '').split(/\s+/).filter(Boolean);
-  if (!words.length) return;
-  ctx.save();
-  ctx.font = `700 ${size}px Amiri, "Noto Naskh Arabic", serif`;
-  ctx.direction = 'rtl';
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  const shown = Math.max(1, Math.ceil(words.length * clamp(progress * 1.35, 0, 1)));
-  const visible = words.slice(0, shown).join(' ');
-  ctx.fillStyle = color;
-  ctx.shadowColor = 'rgba(0,0,0,0.35)';
-  ctx.shadowBlur = 12;
-  const lines = wrapLines(ctx, visible, width);
-  lines.forEach((ln, i) => ctx.fillText(ln, x, y + i * size * 1.25));
-  ctx.restore();
-}
-
-function drawMaskReveal(ctx, text, x, y, width, size, color, progress) {
-  ctx.save();
-  ctx.beginPath();
-  const h = size * 2.4;
-  ctx.rect(x - width / 2, y - h / 2, width * ease(clamp(progress * 1.2, 0, 1)), h);
-  ctx.clip();
-  drawGoldText(ctx, text, x, y, size, progress * 6);
-  ctx.restore();
-}
-
-function phoneMockup(ctx, media, cx, cy, scale) {
-  const w = 280 * scale;
-  const h = 560 * scale;
-  ctx.save();
-  ctx.translate(cx, cy);
-  ctx.shadowColor = 'rgba(0,0,0,0.45)';
-  ctx.shadowBlur = 40;
-  roundRect(ctx, -w / 2, -h / 2, w, h, 36 * scale, '#0b1220');
-  ctx.shadowBlur = 0;
-  roundRect(ctx, -w / 2 + 10 * scale, -h / 2 + 18 * scale, w - 20 * scale, h - 36 * scale, 24 * scale, '#111827');
-  if (media && (media.naturalWidth || media.videoWidth)) {
-    ctx.save();
-    roundClip(ctx, -w / 2 + 10 * scale, -h / 2 + 18 * scale, w - 20 * scale, h - 36 * scale, 24 * scale);
-    drawCover(ctx, media, -w / 2 + 10 * scale, -h / 2 + 18 * scale, w - 20 * scale, h - 36 * scale, 1.02, 0, 0);
-    ctx.restore();
-  }
-  ctx.fillStyle = '#1f2937';
-  roundRect(ctx, -28 * scale, -h / 2 + 8 * scale, 56 * scale, 8 * scale, 4, '#1f2937');
-  ctx.restore();
-}
-
 function roundRect(ctx, x, y, w, h, r, fill) {
   ctx.beginPath();
   ctx.roundRect(x, y, w, h, r);
@@ -337,40 +239,224 @@ function roundRect(ctx, x, y, w, h, r, fill) {
   ctx.fill();
 }
 
-function roundClip(ctx, x, y, w, h, r) {
+function drawGoldText(ctx, text, x, y, size, shimmer) {
+  ctx.save();
+  ctx.font = `700 ${size}px Amiri, "Noto Naskh Arabic", serif`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.direction = 'rtl';
+  const phase = Number.isFinite(shimmer) ? shimmer : 0;
+  const grad = ctx.createLinearGradient(x - size * 2, y, x + size * 2, y);
+  const shift = clamp((Math.sin(phase) + 1) / 2, 0.08, 0.92);
+  grad.addColorStop(0, '#8d6a22');
+  grad.addColorStop(shift, '#F8E7B0');
+  grad.addColorStop(1, '#C9A24A');
+  ctx.fillStyle = grad;
+  ctx.shadowColor = 'rgba(201,162,74,0.5)';
+  ctx.shadowBlur = 22;
+  ctx.fillText(text, x, y);
+  ctx.restore();
+}
+
+/** Reveal whole Arabic words from the right. Never clips a shaped letter. */
+function drawWordReveal(ctx, text, x, y, width, size, progress, shimmer) {
+  const words = String(text || '').split(/\s+/).filter(Boolean);
+  if (!words.length) return;
+  const count = progress <= 0 ? 1 : Math.min(words.length, Math.ceil(progress * words.length));
+  const visible = words.slice(0, count).join(' ');
+  ctx.save();
+  ctx.font = `700 ${size}px Amiri, "Noto Naskh Arabic", serif`;
+  const lines = wrapLines(ctx, visible, width);
+  const lineH = size * 1.18;
+  const top = y - ((lines.length - 1) * lineH) / 2;
+  lines.forEach((ln, i) => drawGoldText(ctx, ln, x, top + i * lineH, size, shimmer));
+  // Gold sweep over already complete words.
+  ctx.globalCompositeOperation = 'lighter';
+  const sweep = ((shimmer * 0.15) % 1);
+  const gx = x - width / 2 + sweep * width;
+  const band = ctx.createLinearGradient(gx - 40, 0, gx + 40, 0);
+  band.addColorStop(0, 'rgba(255,236,180,0)');
+  band.addColorStop(0.5, 'rgba(255,236,180,0.28)');
+  band.addColorStop(1, 'rgba(255,236,180,0)');
+  ctx.fillStyle = band;
+  ctx.fillRect(x - width / 2, y - size, width, size * 2.2);
+  ctx.restore();
+}
+
+function drawCaption(ctx, text, w, h, grade, alpha) {
+  const size = Math.round(h * 0.046);
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.font = `700 ${size}px "El Messiri", Tajawal, sans-serif`;
+  ctx.direction = 'rtl';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  const lines = wrapLines(ctx, text, w * 0.82).slice(0, 2);
+  const boxH = lines.length * size * 1.35 + size * 0.7;
+  const boxW = w * 0.86;
+  const boxY = h * 0.78;
+  roundRect(ctx, (w - boxW) / 2, boxY, boxW, boxH, 28, 'rgba(6,12,24,0.62)');
+  ctx.fillStyle = '#FBF8F1';
+  lines.forEach((ln, i) => ctx.fillText(ln, w / 2, boxY + size * 0.85 + i * size * 1.35));
+  ctx.restore();
+}
+
+function strokeIcon(ctx, motif, s, gold, t) {
+  ctx.save();
+  ctx.strokeStyle = gold;
+  ctx.fillStyle = gold;
+  ctx.lineWidth = Math.max(3, s * 0.035);
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  const p = ease(clamp(t / 1.1, 0, 1));
+  ctx.globalAlpha = 0.35 + 0.65 * p;
+  if (motif === 'check') {
+    ctx.beginPath();
+    ctx.arc(0, 0, s * 0.42, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(-s * 0.18, 0.02 * s);
+    ctx.lineTo(-s * 0.04, s * 0.16);
+    ctx.lineTo(s * 0.22, -s * 0.16);
+    ctx.stroke();
+  } else if (motif === 'chart') {
+    ctx.strokeRect(-s * 0.38, -s * 0.32, s * 0.76, s * 0.64);
+    [[-0.22, 0.12], [-0.04, -0.02], [0.16, -0.2]].forEach(([x, y], i) => {
+      const bh = s * (0.18 + i * 0.12) * p;
+      ctx.fillRect(x * s, s * 0.28 - bh, s * 0.12, bh);
+    });
+  } else if (motif === 'clock') {
+    ctx.beginPath();
+    ctx.arc(0, 0, s * 0.4, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(0, -s * 0.22);
+    ctx.moveTo(0, 0);
+    ctx.lineTo(s * 0.16, s * 0.08);
+    ctx.stroke();
+  } else if (motif === 'gift') {
+    ctx.strokeRect(-s * 0.32, -s * 0.08, s * 0.64, s * 0.4);
+    ctx.strokeRect(-s * 0.36, -s * 0.22, s * 0.72, s * 0.16);
+    ctx.beginPath();
+    ctx.moveTo(0, -s * 0.22);
+    ctx.lineTo(0, s * 0.32);
+    ctx.stroke();
+  } else if (motif === 'book') {
+    ctx.beginPath();
+    ctx.moveTo(0, -s * 0.28);
+    ctx.quadraticCurveTo(-s * 0.34, -s * 0.18, -s * 0.34, s * 0.28);
+    ctx.quadraticCurveTo(-s * 0.1, s * 0.18, 0, s * 0.3);
+    ctx.quadraticCurveTo(s * 0.1, s * 0.18, s * 0.34, s * 0.28);
+    ctx.quadraticCurveTo(s * 0.34, -s * 0.18, 0, -s * 0.28);
+    ctx.stroke();
+  } else if (motif === 'quote') {
+    ctx.font = `700 ${s * 0.7}px Amiri, serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('❝', 0, 0);
+  } else if (motif === 'star') {
+    ctx.beginPath();
+    for (let i = 0; i < 8; i++) {
+      const a = -Math.PI / 2 + i * Math.PI / 4;
+      const r = i % 2 ? s * 0.16 : s * 0.4;
+      const px = Math.cos(a) * r;
+      const py = Math.sin(a) * r;
+      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.closePath();
+    ctx.stroke();
+  } else {
+    // documents
+    for (let i = 0; i < 3; i++) {
+      ctx.save();
+      ctx.translate((i - 1) * s * 0.08, (i - 1) * s * 0.06);
+      ctx.strokeRect(-s * 0.22, -s * 0.3, s * 0.44, s * 0.58);
+      ctx.beginPath();
+      ctx.moveTo(-s * 0.12, -s * 0.12);
+      ctx.lineTo(s * 0.12, -s * 0.12);
+      ctx.moveTo(-s * 0.12, 0);
+      ctx.lineTo(s * 0.08, 0);
+      ctx.stroke();
+      ctx.restore();
+    }
+  }
+  ctx.restore();
+}
+
+function glassCard(ctx, x, y, w, h) {
+  ctx.save();
+  ctx.shadowColor = 'rgba(0,0,0,0.35)';
+  ctx.shadowBlur = 30;
+  roundRect(ctx, x, y, w, h, 32, 'rgba(8, 18, 36, 0.86)');
+  ctx.shadowBlur = 0;
+  ctx.strokeStyle = 'rgba(201,162,74,0.7)';
+  ctx.lineWidth = 2;
   ctx.beginPath();
-  ctx.roundRect(x, y, w, h, r);
-  ctx.clip();
+  ctx.roundRect(x, y, w, h, 32);
+  ctx.stroke();
+  ctx.restore();
+}
+
+function drawCounter(ctx, scene, w, h, grade, elapsed) {
+  const target = Number(scene.counterTo ?? 3);
+  const p = ease(clamp(elapsed / Math.max(0.8, scene.duration * 0.55), 0, 1));
+  const value = Math.round(target * p);
+  const size = h * 0.22;
+  drawGoldText(ctx, String(value), w / 2, h * 0.48, size, elapsed * 2);
+  if (scene.counterLabel) {
+    ctx.save();
+    ctx.font = `600 ${h * 0.036}px "El Messiri", sans-serif`;
+    ctx.fillStyle = grade.mute;
+    ctx.textAlign = 'center';
+    ctx.direction = 'rtl';
+    ctx.fillText(scene.counterLabel, w / 2, h * 0.62);
+    ctx.restore();
+  }
 }
 
 function drawEndCard(ctx, w, h, grade, t, project) {
-  ctx.fillStyle = grade.bg1;
+  const bg = ctx.createLinearGradient(0, 0, 0, h);
+  bg.addColorStop(0, grade.bg0);
+  bg.addColorStop(1, grade.bg1);
+  ctx.fillStyle = bg;
   ctx.fillRect(0, 0, w, h);
-  geometricPattern(ctx, w, h, grade.gold, 0.12);
+  arabesque(ctx, w, h, grade.gold, 0.16, t);
+  particles(ctx, w, h, t, grade.gold, 'far');
   const logo = (project.logo && getImage(project.logo)) || logoImage;
-  const size = Math.min(w, h) * 0.34;
+  const size = Math.min(w, h) * 0.42;
+  const pulse = 1 + Math.sin(t * 1.4) * 0.015;
   if (logo && logo.complete && logo.naturalWidth) {
     ctx.save();
+    ctx.translate(w / 2, h * 0.36);
+    ctx.scale(pulse, pulse);
     ctx.beginPath();
-    ctx.arc(w / 2, h * 0.38, size / 2, 0, Math.PI * 2);
+    ctx.arc(0, 0, size / 2, 0, Math.PI * 2);
     ctx.clip();
-    ctx.drawImage(logo, w / 2 - size / 2, h * 0.38 - size / 2, size, size);
+    ctx.drawImage(logo, -size / 2, -size / 2, size, size);
     ctx.restore();
   }
-  drawGoldText(ctx, 'دُرّة السجلات', w / 2, h * 0.62, Math.min(w, h) * 0.07, t);
+  ctx.strokeStyle = grade.gold;
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(w * 0.28, h * 0.58);
+  ctx.lineTo(w * 0.72, h * 0.58);
+  ctx.stroke();
+  drawGoldText(ctx, 'دُرّة السجلات', w / 2, h * 0.66, Math.min(w, h) * 0.078, t);
   ctx.save();
   ctx.direction = 'ltr';
-  ctx.font = `500 ${Math.min(w, h) * 0.032}px Tajawal, sans-serif`;
+  ctx.font = `600 ${Math.min(w, h) * 0.034}px Tajawal, sans-serif`;
   ctx.fillStyle = grade.mute;
   ctx.textAlign = 'center';
-  ctx.fillText('durrat-sijillat.com', w / 2, h * 0.69);
+  ctx.fillText('durrat-sijillat.com', w / 2, h * 0.73);
   ctx.restore();
 }
 
 function drawSceneContent(ctx, project, scene, elapsed, grade, w, h) {
   const p = scene.duration ? elapsed / scene.duration : 0;
   const cam = cameraTransform(scene.camera || 'push-in', p, w, h);
-  const vertical = h > w;
+  const vertical = h >= w;
+  const layout = scene.layout || (scene.visual === 'endcard' ? 'endcard' : scene.visual === 'phone' ? 'phone' : 'hero');
 
   const bg = ctx.createLinearGradient(0, 0, w, h);
   bg.addColorStop(0, grade.bg0);
@@ -379,19 +465,22 @@ function drawSceneContent(ctx, project, scene, elapsed, grade, w, h) {
   ctx.fillStyle = bg;
   ctx.fillRect(0, 0, w, h);
 
-  // Depth layers with parallax
+  const media = scene.video ? getVideo(scene.video) : getImage(scene.image);
+  const mediaReady = media && ((media.naturalWidth && media.complete) || media.videoWidth);
+
   ctx.save();
-  ctx.translate(w / 2 + cam.x * 0.35, h / 2 + cam.y * 0.35);
-  ctx.rotate(cam.r * 0.4);
-  ctx.scale(cam.z * 0.98, cam.z * 0.98);
+  ctx.translate(w / 2 + cam.x * 0.25, h / 2 + cam.y * 0.25);
+  ctx.scale(1.02, 1.02);
   ctx.translate(-w / 2, -h / 2);
-  geometricPattern(ctx, w, h, grade.gold, grade === GRADES.pearl ? 0.16 : 0.1);
+  if (mediaReady && layout === 'image') {
+    drawCover(ctx, media, 0, 0, w, h, 1.12 + p * 0.06, cam.x * 0.5, cam.y * 0.5);
+    ctx.fillStyle = 'rgba(8,14,28,0.62)';
+    ctx.fillRect(0, 0, w, h);
+  }
+  arabesque(ctx, w, h, grade.gold, mediaReady ? 0.08 : 0.14, elapsed);
   ctx.restore();
 
-  const mediaUrl = scene.video || scene.image;
-  let media = null;
-  if (scene.video) media = getVideo(scene.video);
-  else if (scene.image) media = getImage(scene.image);
+  particles(ctx, w, h, elapsed, grade.gold, 'far');
 
   ctx.save();
   ctx.translate(w / 2 + cam.x, h / 2 + cam.y);
@@ -399,157 +488,102 @@ function drawSceneContent(ctx, project, scene, elapsed, grade, w, h) {
   ctx.scale(cam.z, cam.z);
   ctx.translate(-w / 2, -h / 2);
 
-  if (scene.visual === 'endcard') {
+  if (layout === 'endcard' || scene.visual === 'endcard') {
     drawEndCard(ctx, w, h, grade, elapsed, project);
-  } else if (scene.visual === 'phone') {
-    phoneMockup(ctx, media && (media.complete || media.readyState >= 2) ? media : null, w / 2, h * (vertical ? 0.46 : 0.5), Math.min(w, h) / 720);
-  } else if (media && ((media.naturalWidth && media.complete) || media.videoWidth)) {
+  } else if (layout === 'counter') {
+    glassCard(ctx, w * 0.16, h * 0.34, w * 0.68, h * 0.32);
+    drawCounter(ctx, scene, w, h, grade, elapsed);
+  } else if (layout === 'product' && mediaReady) {
+    const cw = w * 0.72;
+    const ch = h * 0.38;
+    glassCard(ctx, (w - cw) / 2, h * 0.32, cw, ch);
     ctx.save();
-    ctx.filter = 'blur(0.2px)';
-    drawCover(ctx, media, 0, 0, w, h, 1.08, cam.x * 0.4, cam.y * 0.4);
-    ctx.restore();
-    ctx.fillStyle = 'rgba(8,14,28,0.38)';
-    ctx.fillRect(0, 0, w, h);
-  } else {
-    const logo = (project.logo && getImage(project.logo)) || logoImage;
-    ctx.save();
-    ctx.translate(w / 2, h * 0.46);
-    ctx.rotate(cam.r * 0.6);
-    // Back depth plate
-    ctx.globalAlpha = 0.35;
-    roundRect(ctx, -w * 0.30, -h * 0.13, w * 0.60, h * 0.26, 32, grade.bg2);
-    ctx.globalAlpha = 1;
-    // Mid gold frame
-    ctx.strokeStyle = grade.gold;
-    ctx.lineWidth = 3;
     ctx.beginPath();
-    ctx.roundRect(-w * 0.27, -h * 0.115, w * 0.54, h * 0.23, 28);
-    ctx.stroke();
-    roundRect(ctx, -w * 0.255, -h * 0.10, w * 0.51, h * 0.20, 24, 'rgba(12,30,60,0.72)');
-    if (logo && logo.complete && logo.naturalWidth) {
-      const s = Math.min(w, h) * 0.22;
+    ctx.roundRect((w - cw) / 2 + 16, h * 0.32 + 16, cw - 32, ch - 32, 22);
+    ctx.clip();
+    drawCover(ctx, media, (w - cw) / 2 + 16, h * 0.32 + 16, cw - 32, ch - 32, 1.04, 0, 0);
+    ctx.restore();
+  } else if (layout === 'phone') {
+    const logo = mediaReady ? media : ((project.logo && getImage(project.logo)) || logoImage);
+    glassCard(ctx, w * 0.28, h * 0.30, w * 0.44, h * 0.40);
+    if (logo && (logo.naturalWidth || logo.videoWidth)) {
       ctx.save();
       ctx.beginPath();
-      ctx.arc(0, 0, s / 2, 0, Math.PI * 2);
+      ctx.roundRect(w * 0.31, h * 0.33, w * 0.38, h * 0.34, 24);
       ctx.clip();
-      ctx.drawImage(logo, -s / 2, -s / 2, s, s);
+      drawCover(ctx, logo, w * 0.31, h * 0.33, w * 0.38, h * 0.34, 1.02, 0, 0);
       ctx.restore();
-    } else {
-      ctx.fillStyle = grade.gold;
-      ctx.beginPath();
-      ctx.moveTo(0, -46);
-      ctx.lineTo(46, 0);
-      ctx.lineTo(0, 46);
-      ctx.lineTo(-46, 0);
-      ctx.closePath();
-      ctx.fill();
     }
+  } else {
+    const motif = scene.motif || 'documents';
+    glassCard(ctx, w * 0.18, h * 0.34, w * 0.64, h * 0.30);
+    ctx.save();
+    ctx.translate(w / 2, h * 0.49);
+    strokeIcon(ctx, motif, Math.min(w, h) * 0.28, grade.gold, elapsed);
     ctx.restore();
   }
   ctx.restore();
 
-  // Soft edge DOF: blur a copy, keep the centre sharp.
-  const sharp = scratchSafe(ctx.canvas);
-  ctx.save();
-  ctx.filter = 'blur(12px)';
-  ctx.globalAlpha = 0.22;
-  ctx.drawImage(sharp, 0, 0);
-  ctx.restore();
-  ctx.save();
-  ctx.beginPath();
-  ctx.ellipse(w / 2, h * 0.46, w * 0.36, h * 0.24, 0, 0, Math.PI * 2);
-  ctx.clip();
-  ctx.drawImage(sharp, 0, 0);
-  ctx.restore();
+  particles(ctx, w, h, elapsed + 2, grade.gold, 'near');
+  lightLeak(ctx, w, h, elapsed, 1);
 
-  bokeh(ctx, w, h, elapsed, grade.gold);
-  lightLeak(ctx, w, h, elapsed + scene.duration, 1);
-  flare(ctx, w, h, elapsed);
-
-  if (scene.visual !== 'endcard') {
-    const titleSize = Math.min(w, h) * (vertical ? 0.072 : 0.06);
-    const bodySize = Math.min(w, h) * (vertical ? 0.042 : 0.034);
-    const titleY = vertical ? h * 0.18 : h * 0.2;
-    const reveal = clamp(elapsed / 1.15, 0, 1);
-    if (scene.textAnim === 'shimmer') drawGoldText(ctx, scene.title, w / 2, titleY, titleSize, elapsed * 2.2);
-    else if (scene.textAnim === 'mask') drawMaskReveal(ctx, scene.title, w / 2, titleY, w * 0.84, titleSize, reveal);
-    else drawWordsReveal(ctx, scene.title, w / 2, titleY, w * 0.84, titleSize, grade.ink, reveal);
-
-    const bodyY = vertical ? h * 0.74 : h * 0.76;
-    ctx.save();
-    ctx.globalAlpha = clamp((elapsed - 0.35) / 0.6, 0, 1);
-    drawBody(ctx, scene.text, w / 2, bodyY, w * 0.82, bodySize, grade.cream === '#FBF8F1' ? '#FBF8F1' : grade.ink, vertical ? 3 : 2);
-    ctx.restore();
+  if (layout !== 'endcard' && scene.visual !== 'endcard') {
+    const titleSize = Math.round((vertical ? h : w) * (vertical ? 0.088 : 0.07));
+    const reveal = clamp(elapsed / 1.35, 0, 1);
+    drawWordReveal(ctx, scene.title, w / 2, vertical ? h * 0.18 : h * 0.16, w * 0.86, titleSize, reveal, elapsed * 2.4);
+    drawCaption(ctx, scene.text, w, h, grade, clamp((elapsed - 0.25) / 0.45, 0, 1));
   }
 
   ctx.fillStyle = grade.overlay;
   ctx.fillRect(0, 0, w, h);
 }
 
-function applyTransition(ctx, prevCanvas, nextDrawn, kind, t, w, h) {
-  // nextDrawn already on ctx. Mix with previous snapshot.
+function applyTransition(ctx, prevCanvas, kind, t, w, h) {
   const p = ease(clamp(t, 0, 1));
   if (kind === 'dissolve') {
-    ctx.save();
-    ctx.globalAlpha = 1 - p;
-    ctx.drawImage(prevCanvas, 0, 0);
-    ctx.restore();
+    ctx.save(); ctx.globalAlpha = 1 - p; ctx.drawImage(prevCanvas, 0, 0); ctx.restore();
     return;
   }
   if (kind === 'leak') {
-    ctx.save();
-    ctx.globalAlpha = 1 - p;
-    ctx.drawImage(prevCanvas, 0, 0);
-    ctx.restore();
-    lightLeak(ctx, w, h, p * 4, 1.6 * (1 - Math.abs(p - 0.5) * 2));
+    ctx.save(); ctx.globalAlpha = 1 - p; ctx.drawImage(prevCanvas, 0, 0); ctx.restore();
+    lightLeak(ctx, w, h, p * 4, 1.5);
     return;
   }
   if (kind === 'zoomblur') {
     ctx.save();
     ctx.globalAlpha = 1 - p;
     ctx.translate(w / 2, h / 2);
-    ctx.scale(1 + 0.18 * p, 1 + 0.18 * p);
-    ctx.filter = `blur(${10 * p}px)`;
+    ctx.scale(1 + 0.16 * p, 1 + 0.16 * p);
+    ctx.filter = `blur(${8 * p}px)`;
     ctx.drawImage(prevCanvas, -w / 2, -h / 2);
     ctx.restore();
     return;
   }
   if (kind === 'shimmer') {
-    ctx.save();
-    ctx.globalAlpha = 1 - p;
-    ctx.drawImage(prevCanvas, 0, 0);
-    ctx.restore();
+    ctx.save(); ctx.globalAlpha = 1 - p; ctx.drawImage(prevCanvas, 0, 0); ctx.restore();
     ctx.save();
     ctx.globalCompositeOperation = 'screen';
     const x = -w + p * w * 2;
     const g = ctx.createLinearGradient(x, 0, x + w * 0.35, 0);
     g.addColorStop(0, 'rgba(201,162,74,0)');
-    g.addColorStop(0.5, 'rgba(243,227,176,0.55)');
+    g.addColorStop(0.5, 'rgba(243,227,176,0.5)');
     g.addColorStop(1, 'rgba(201,162,74,0)');
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, w, h);
     ctx.restore();
     return;
   }
-  // slide with motion blur
   ctx.save();
   ctx.globalAlpha = 1 - p;
-  ctx.filter = `blur(${8 * p}px)`;
-  ctx.drawImage(prevCanvas, -w * 0.12 * p, 0);
+  ctx.filter = `blur(${7 * p}px)`;
+  ctx.drawImage(prevCanvas, -w * 0.1 * p, 0);
   ctx.restore();
 }
 
 const scratch = document.createElement('canvas');
 const prevScratch = document.createElement('canvas');
-const sharpScratch = document.createElement('canvas');
-function scratchSafe(source) {
-  sharpScratch.width = source.width;
-  sharpScratch.height = source.height;
-  sharpScratch.getContext('2d').drawImage(source, 0, 0);
-  return sharpScratch;
-}
 
-export function drawFrame(canvas, project, time, { preview = false } = {}) {
+export function drawFrame(canvas, project, time) {
   const [w, h] = SIZES[project.ratio] || SIZES.vertical;
   if (canvas.width !== w || canvas.height !== h) {
     canvas.width = w;
@@ -557,39 +591,31 @@ export function drawFrame(canvas, project, time, { preview = false } = {}) {
   }
   const ctx = canvas.getContext('2d');
   const grade = GRADES[project.grade] || GRADES.gold;
-  const { i, scene, elapsed, begin } = sceneAt(project, time);
+  const { i, scene, elapsed } = sceneAt(project, time);
   const transDur = 0.55;
-  const inTransition = i > 0 && elapsed < transDur;
 
   scratch.width = w;
   scratch.height = h;
-  const sctx = scratch.getContext('2d');
-  drawSceneContent(sctx, project, scene, elapsed, grade, w, h);
-
+  drawSceneContent(scratch.getContext('2d'), project, scene, elapsed, grade, w, h);
   ctx.clearRect(0, 0, w, h);
   ctx.drawImage(scratch, 0, 0);
 
-  if (inTransition) {
+  if (i > 0 && elapsed < transDur) {
     prevScratch.width = w;
     prevScratch.height = h;
-    const pctx = prevScratch.getContext('2d');
     const prev = project.scenes[i - 1];
-    drawSceneContent(pctx, project, prev, prev.duration, grade, w, h);
-    applyTransition(ctx, prevScratch, true, scene.transition || 'dissolve', elapsed / transDur, w, h);
+    drawSceneContent(prevScratch.getContext('2d'), project, prev, prev.duration, grade, w, h);
+    applyTransition(ctx, prevScratch, scene.transition || 'dissolve', elapsed / transDur, w, h);
   }
 
   vignette(ctx, w, h, grade.vignette);
   grain(ctx, w, h, Math.floor(time * 30));
 
   if (project.letterbox) {
-    const bar = Math.round(h * (h > w ? 0.07 : 0.09));
+    const bar = Math.round(h * (h > w ? 0.065 : 0.09));
     ctx.fillStyle = '#05070d';
     ctx.fillRect(0, 0, w, bar);
     ctx.fillRect(0, h - bar, w, bar);
-  }
-
-  if (preview) {
-    // preview-only safe; export stays clean
   }
 }
 
@@ -598,19 +624,13 @@ export async function seekSceneMedia(project, time) {
   if (scene.video) {
     const v = getVideo(scene.video);
     if (v && v.readyState < 2) {
-      await new Promise((resolve) => {
-        v.onloadeddata = resolve;
-        setTimeout(resolve, 800);
-      });
+      await new Promise((resolve) => { v.onloadeddata = resolve; setTimeout(resolve, 800); });
     }
     if (v && Number.isFinite(v.duration) && v.duration > 0) {
       const target = elapsed % v.duration;
       if (Math.abs(v.currentTime - target) > 0.04) {
         await new Promise((resolve) => {
-          const done = () => {
-            v.removeEventListener('seeked', done);
-            resolve();
-          };
+          const done = () => { v.removeEventListener('seeked', done); resolve(); };
           v.addEventListener('seeked', done);
           v.currentTime = target;
           setTimeout(done, 250);
@@ -618,13 +638,6 @@ export async function seekSceneMedia(project, time) {
       }
     }
   }
-  if (scene.image) {
-    const im = getImage(scene.image);
-    if (im && !im.complete) {
-      await new Promise((resolve) => {
-        im.onload = resolve;
-        im.onerror = resolve;
-      });
-    }
-  }
+  if (scene.image) await loadImage(scene.image);
+  if (project.logo) await loadImage(project.logo);
 }
