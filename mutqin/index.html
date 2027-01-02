@@ -66,6 +66,30 @@
       #root > main h1{font-size:1.6rem;margin:0 0 12px}
       #root > main a{color:#0C1E3C}
     </style>
+  
+    <style>
+      html{scroll-padding-top:88px}
+      main h1, main h2, main h3{scroll-margin-top:88px}
+    </style>
+    <script>
+      (function(){
+        function closeMenuAndTop(){
+          var menuBtn = document.querySelector('header button[aria-label="القائمة"]');
+          var openPanel = document.querySelector('header .lg\\:hidden.border-t, header div.border-t');
+          window.scrollTo(0,0);
+        }
+        document.addEventListener('click', function(ev){
+          var btn = ev.target.closest('header button');
+          if(!btn) return;
+          var label = (btn.textContent||'').trim();
+          if(['الرئيسية','المنهج','مختبر النطق','المعلم الذكي','الباقات'].indexOf(label) !== -1){
+            setTimeout(function(){ window.scrollTo(0,0); }, 0);
+            setTimeout(function(){ window.scrollTo(0,0); }, 50);
+          }
+        }, true);
+      })();
+    </script>
+
   </head>
   <body>
     <div id="root"><main><h1>مُتقِن الإنجليزية PRO — منصة تأسيس وإتقان اللغة الإنجليزية</h1><p>منصة تعليمية تفاعلية من دُرّة السجلات لتأسيس وإتقان اللغة الإنجليزية لطلاب الابتدائي والمتوسط والثانوي، بمختبر نطق (أمريكي وبريطاني) ومعلم ذكي وتجربة مجانية للدرس الأول.</p><p><a href="https://go.durrat-sijillat.com/">واجهة دُرّة السجلات</a> • <a href="https://durrat-sijillat.com/">المتجر الرسمي</a></p></main></div>
