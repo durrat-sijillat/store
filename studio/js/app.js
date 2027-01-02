@@ -3,7 +3,8 @@ import { TEMPLATES, cloneTemplate, defaultProject } from './templates.js';
 import { listProjects, loadProject, saveProject, deleteProject, getActiveId, setActiveId } from './storage.js';
 import { isAiSceneGenerationEnabled } from './ai-provider.js';
 import { speakArabic, stopSpeak, SceneRecorder, blobToDataUrl, speechAvailable } from './voice.js';
-import { mixProjectAudio, MOOD_OPTIONS } from './audio.js';
+import { mixProjectAudio, decodeAudioDataUrl, MOOD_OPTIONS } from './audio.js';
+import { distributeDurations, durationFitHint, estimateSpeechEnd, speechEndSeconds } from './duration.js';
 import { synthesizeWithFallback, ensureProjectVoice, TTS_VOICE, VOICE_OPTIONS, DEFAULT_VOICE, rateForSpeed } from './tts.js';
 import { drawFrame, loadFonts, loadLogo, loadImage, totalDuration, sceneAt, SIZES, GRADES } from './engine.js';
 import { exportProjectMp4, detectExportCaps } from './export.js';
@@ -133,9 +134,85 @@ function stop() {
 function updateClock() {
   const total = totalDuration(state.project);
   $('seek').max = String(total);
-  $('seek').value = String(state.position);
+  $('seek').value = String(Math.min(state.position, total));
   $('clock').textContent = `${ltr(formatClock(state.position))} / ${ltr(formatClock(total))}`;
   $('total').textContent = ltr(formatClock(total));
+  document.querySelectorAll('[data-duration]').forEach((btn) => {
+    btn.classList.toggle('active', Math.abs(total - Number(btn.dataset.duration)) < 0.05);
+  });
+}
+
+function setDurationHint(message) {
+  const hint = $('durationHint');
+  if (!hint) return;
+  hint.hidden = !message;
+  hint.textContent = message || '';
+}
+
+async function measureSceneSpeech(scene) {
+  if (scene.voiceAudio) {
+    try {
+      const decoded = await decodeAudioDataUrl(scene.voiceAudio);
+      return speechEndSeconds(decoded);
+    } catch (err) {
+      console.warn('voice duration failed', err);
+    }
+  }
+  const text = String(scene.voiceText || scene.text || '').trim();
+  if (!text) return 0;
+  try {
+    const made = await synthesizeWithFallback(text, {
+      voice: state.project.voice,
+      speed: state.project.voiceSpeed,
+    });
+    const decoded = await decodeBlobSafe(made.blob);
+    return speechEndSeconds(decoded);
+  } catch (err) {
+    console.warn('speech measure fallback', err);
+    return estimateSpeechEnd(text);
+  }
+}
+
+async function decodeBlobSafe(blob) {
+  const buf = await blob.arrayBuffer();
+  const ctx = new AudioContext();
+  try {
+    return await ctx.decodeAudioData(buf.slice(0));
+  } finally {
+    ctx.close();
+  }
+}
+
+async function applyTotalDuration(target) {
+  if (state.exporting) return;
+  const goal = Number(target);
+  if (!Number.isFinite(goal) || goal <= 0) {
+    setDurationHint('أدخل مدة صحيحة بالثواني.');
+    return;
+  }
+  stop();
+  notify('جارٍ ضبط مدة الفيديو حسب طول التعليق…');
+  setDurationHint('');
+  const floors = [];
+  for (const scene of state.project.scenes) {
+    const speech = await measureSceneSpeech(scene);
+    floors.push(speech > 0 ? speech + 0.6 : 2);
+  }
+  const result = distributeDurations(state.project.scenes, goal, floors);
+  if (!result.ok) {
+    const hint = durationFitHint(result, state.project.scenes.length);
+    setDurationHint(hint);
+    notify(hint);
+    return;
+  }
+  state.project.scenes.forEach((scene, i) => {
+    scene.duration = result.durations[i];
+  });
+  state.position = clamp(state.position, 0, totalDuration(state.project));
+  state.current = sceneAt(state.project, state.position).i;
+  scheduleSave();
+  refresh();
+  notify(`ضُبطت المدة على ${toArabicDigits(Math.round(result.total))} ثانية.`);
 }
 
 function renderTimeline() {
@@ -585,6 +662,13 @@ async function runExport() {
 
 function bind() {
   $('play').onclick = playPreview;
+  document.querySelectorAll('[data-duration]').forEach((btn) => {
+    btn.onclick = () => applyTotalDuration(Number(btn.dataset.duration));
+  });
+  $('applyCustomDuration').onclick = () => applyTotalDuration($('customDuration').value);
+  $('customDuration').addEventListener('keydown', (event) => {
+    if (event.key === 'Enter') applyTotalDuration($('customDuration').value);
+  });
   $('seek').oninput = () => {
     if (state.exporting) return;
     stop();
@@ -763,6 +847,7 @@ window.DurraStudio = {
   drawAt: (t) => drawFrame(canvas, state.project, t),
   synthesize: (text, opts) => synthesizeWithFallback(text, { voice: state.project.voice, speed: state.project.voiceSpeed, ...opts }),
   ensureVoice: () => ensureProjectVoice(state.project),
+  applyDuration: (seconds) => applyTotalDuration(seconds),
 };
 
 boot();

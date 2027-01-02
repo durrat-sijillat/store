@@ -9,6 +9,7 @@
 - آخر ملاذ: MediaRecorder مع تنبيه واضح.
 - التعليق الصوتي الافتراضي: Microsoft Azure AI Speech، حامد `ar-SA-HamedNeural` أو سارة `ar-SA-ZariyahNeural`، عبر وسيط الأداة. السرعة ٠٫٩ تُرسل كنسبة `-8%`.
 - الصوت الاحتياطي عند انقطاع الاتصال: Piper `ar_JO-clartts-medium` (CC BY 4.0) عبر `onnxruntime-web@1.20.1` و`piper-wasm`. التسجيل والرفع يبقيان لهما الأولوية.
+- أزرار المدة توزّع ١٥ أو ٣٠ أو ٤٥ ثانية أو دقيقة على المشاهد حسب طول سطر التعليق، مع حد ٢–٢٠ ثانية لكل مشهد ودون قطع الكلام.
 
 النسبة المطلوبة للصوت الاحتياطي: Piper Arabic voice ar_JO-clartts (medium), clartts dataset ([clartts.com](https://www.clartts.com/)), CC BY 4.0.
 
