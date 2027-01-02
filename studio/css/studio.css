@@ -13,7 +13,7 @@
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
-html, body { margin: 0; min-height: 100%; }
+html, body { margin: 0; min-height: 100%; width: 100%; max-width: 100%; overflow-x: hidden; }
 body {
   font-family: Tajawal, "Noto Naskh Arabic", sans-serif;
   background: radial-gradient(1200px 600px at 80% -10%, #1a335c, var(--navy) 55%);
@@ -60,12 +60,14 @@ header {
 .mobile-tabs { display: none; }
 main {
   display: grid;
-  grid-template-columns: minmax(240px, 300px) minmax(320px, 1fr) minmax(250px, 320px);
+  grid-template-columns: minmax(240px, 300px) minmax(0, 1fr) minmax(250px, 320px);
   gap: 1px;
   background: var(--line);
   min-height: calc(100vh - 120px);
+  width: 100%;
+  max-width: 100%;
 }
-aside, .work { background: var(--panel); padding: 18px 16px; }
+aside, .work { background: var(--panel); padding: 18px 16px; min-width: 0; max-width: 100%; }
 .work { background: transparent; }
 h1, h2, p { margin: 0; }
 h1 { font-family: Amiri, serif; font-size: 32px; margin: 4px 0 8px; }
@@ -102,13 +104,24 @@ textarea { min-height: 72px; line-height: 1.8; }
 }
 .canvas-wrap {
   height: min(62vh, 560px);
+  width: 100%;
+  max-width: 100%;
   display: flex;
   align-items: center;
   justify-content: center;
   background: radial-gradient(circle at center, #1a2d4e, #070d18 70%);
   padding: 12px;
+  overflow: hidden;
 }
-canvas { max-width: 100%; max-height: 100%; border-radius: 8px; box-shadow: 0 10px 40px #0008; }
+canvas {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 100%;
+  border-radius: 8px;
+  box-shadow: 0 10px 40px #0008;
+}
 .player { direction: ltr; }
 .player button { width: 40px; height: 40px; padding: 0; background: var(--gold); color: #1a1406; border: 0; }
 .player input { flex: 1; accent-color: var(--gold); }
@@ -158,7 +171,8 @@ footer { text-align: center; color: var(--muted); font-size: 12px; padding: 14px
 #sceneNum { unicode-bidi: isolate; }
 
 @media (max-width: 1100px) {
-  main { grid-template-columns: 1fr; }
+  header, .mobile-tabs, main, .work, aside, .stage, footer { width: 100%; max-width: 100%; }
+  main { display: block; grid-template-columns: none; }
   .mobile-tabs {
     display: flex; gap: 6px; padding: 8px; position: sticky; top: 70px; z-index: 15;
     background: rgba(12, 30, 60, 0.95); border-bottom: 1px solid var(--line);
@@ -170,8 +184,8 @@ footer { text-align: center; color: var(--muted); font-size: 12px; padding: 14px
   body[data-tab="settings"] .work, body[data-tab="settings"] .editor { display: none; }
   .canvas-wrap { height: 52vh; }
   header { flex-wrap: wrap; align-items: flex-start; }
-  .head-actions { width: 100%; }
-  .head-actions select { flex: 1; min-width: 140px; }
+  .head-actions { width: 100%; min-width: 0; }
+  .head-actions select { flex: 1; min-width: 0; max-width: 100%; }
   h1 { font-size: 26px; }
   .brand strong { font-size: 20px; }
 }
