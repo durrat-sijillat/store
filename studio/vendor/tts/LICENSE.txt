@@ -1,0 +1,16 @@
+Piper voice ar_JO-clartts-medium
+License: Creative Commons Attribution 4.0 International (CC BY 4.0)
+https://creativecommons.org/licenses/by/4.0/
+
+Dataset: clartts — https://www.clartts.com/
+License: Attribution 4.0 International
+
+Model card: Classical Arabic audiobook read by one male speaker.
+The voice keeps that reading style, including full case endings.
+
+Required attribution:
+Piper Arabic voice ar_JO-clartts (medium), trained on the clartts dataset
+(https://www.clartts.com/), licensed CC BY 4.0.
+
+SHA-256 of ar_JO-clartts-medium.onnx:
+51b34b7b88800a6c76ec6e7ea9a6f968b7c8a76803ca7cf4410b0fc801bc8a09

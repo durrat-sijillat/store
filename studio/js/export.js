@@ -4,6 +4,7 @@ import { Muxer, ArrayBufferTarget } from '../vendor/mp4-muxer.mjs';
 import { FFmpeg } from '../vendor/ffmpeg/index.js';
 import { drawFrame, seekSceneMedia, totalDuration, SIZES, loadFonts } from './engine.js';
 import { mixProjectAudio, audioBufferToWav, rmsLevel } from './audio.js';
+import { ensureProjectVoice } from './tts.js';
 
 const FPS = 30;
 
@@ -286,28 +287,32 @@ async function encodeMediaRecorder(canvas, project, audioBuffer, onProgress) {
 export async function exportProjectMp4(canvas, project, onProgress) {
   await loadFonts();
   onProgress?.(0.01, 'تجهيز الخطوط والصوت');
-  const audioBuffer = await mixProjectAudio(project, { sampleRate: 48000 });
+  const voiced = await ensureProjectVoice(project, onProgress);
+  const ready = voiced.project;
+  const audioBuffer = await mixProjectAudio(ready, { sampleRate: 48000 });
   const wavBlob = audioBufferToWav(audioBuffer);
   const caps = await detectExportCaps();
   const notes = [];
+  if (voiced.synthesized) notes.push(`دُمج تعليق صوتي مولَّد لـ ${voiced.synthesized} مشاهد.`);
+  if (voiced.failed) notes.push('تعذّر توليد بعض التعليقات؛ بقيت الموسيقى في تلك المشاهد.');
   if (rmsLevel(audioBuffer) < 0.0008) notes.push('المسار الصوتي شبه صامت.');
 
   try {
     if (caps.webcodecsVideo && caps.webcodecsAac) {
       onProgress?.(0.04, 'تصدير WebCodecs: H.264 + AAC');
-      const blob = await encodeAvAacWebCodecs(canvas, project, caps.videoCodec, audioBuffer, onProgress);
+      const blob = await encodeAvAacWebCodecs(canvas, ready, caps.videoCodec, audioBuffer, onProgress);
       onProgress?.(1, 'اكتمل التصدير');
       return { blob, ext: 'mp4', method: 'webcodecs', notes };
     }
     if (caps.webcodecsVideo) {
       onProgress?.(0.04, 'ترميز الصورة H.264 ثم دمج AAC');
-      const videoOnly = await encodeVideoWebCodecs(canvas, project, caps.videoCodec, onProgress);
+      const videoOnly = await encodeVideoWebCodecs(canvas, ready, caps.videoCodec, onProgress);
       const blob = await muxWithFfmpeg(videoOnly, wavBlob, onProgress);
       notes.push('رُمِّز الصوت AAC عبر المسار الاحتياطي لأن مشفّر AAC غير متاح في هذا المتصفح.');
       onProgress?.(1, 'اكتمل التصدير');
       return { blob, ext: 'mp4', method: 'webcodecs+ffmpeg', notes };
     }
-    const blob = await encodeFullFfmpeg(canvas, project, wavBlob, onProgress);
+    const blob = await encodeFullFfmpeg(canvas, ready, wavBlob, onProgress);
     notes.push('استُخدم FFmpeg كاملًا لعدم توفر WebCodecs.');
     onProgress?.(1, 'اكتمل التصدير');
     return { blob, ext: 'mp4', method: 'ffmpeg', notes };
@@ -315,7 +320,7 @@ export async function exportProjectMp4(canvas, project, onProgress) {
     console.warn('primary export failed', err);
     notes.push(`تعذّر المسار الأساسي: ${err.message || err}`);
     try {
-      const rec = await encodeMediaRecorder(canvas, project, audioBuffer, onProgress);
+      const rec = await encodeMediaRecorder(canvas, ready, audioBuffer, onProgress);
       notes.push('تنبيه: هذا تسجيل حي وليس تصديرًا إطارًا بإطار. الجودة ومعدل الإطارات قد ينخفضان.');
       return { ...rec, method: 'mediarecorder', notes };
     } catch (err2) {
