@@ -140,7 +140,20 @@
       <p class="eyebrow">مساحة العمل</p>
       <h1>من قالب فاخر إلى فيديو.</h1>
       <p class="muted">عدّل المشاهد، شاهد المعاينة، ثم صدّر ملفًا جاهزًا للمشاركة.</p>
-      <div class="duration-tag"><b id="total">00:20</b></div>
+      <div class="duration-bar">
+        <div class="duration-tag"><b id="total">00:20</b></div>
+        <div class="duration-presets" role="group" aria-label="مدة الفيديو">
+          <button type="button" data-duration="15">١٥ ثانية</button>
+          <button type="button" data-duration="30">٣٠ ثانية</button>
+          <button type="button" data-duration="45">٤٥ ثانية</button>
+          <button type="button" data-duration="60">دقيقة</button>
+          <label class="duration-custom" for="customDuration">مخصص
+            <input id="customDuration" type="number" min="2" max="800" step="1" inputmode="numeric" placeholder="ثوانٍ">
+          </label>
+          <button type="button" id="applyCustomDuration">تطبيق</button>
+        </div>
+        <p class="hint" id="durationHint" hidden></p>
+      </div>
       <div class="stage">
         <div class="stage-top"><span>معاينة الفيديو</span><span id="dimensions">1080 × 1920</span></div>
         <div class="canvas-wrap"><canvas id="canvas" width="1080" height="1920"></canvas></div>
