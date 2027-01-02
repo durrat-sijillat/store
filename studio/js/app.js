@@ -4,7 +4,7 @@ import { listProjects, loadProject, saveProject, deleteProject, getActiveId, set
 import { isAiSceneGenerationEnabled } from './ai-provider.js';
 import { speakArabic, stopSpeak, SceneRecorder, blobToDataUrl, speechAvailable } from './voice.js';
 import { mixProjectAudio, MOOD_OPTIONS } from './audio.js';
-import { synthesizeArabic, ensureProjectVoice, TTS_VOICE } from './tts.js';
+import { synthesizeWithFallback, ensureProjectVoice, TTS_VOICE, VOICE_OPTIONS, DEFAULT_VOICE, rateForSpeed } from './tts.js';
 import { drawFrame, loadFonts, loadLogo, loadImage, totalDuration, sceneAt, SIZES, GRADES } from './engine.js';
 import { exportProjectMp4, detectExportCaps } from './export.js';
 
@@ -60,6 +60,7 @@ function sanitize(raw) {
   p.musicVolume = clamp(Number(p.musicVolume ?? 0.32), 0, 1);
   p.voiceVolume = clamp(Number(p.voiceVolume ?? 1), 0, 1.5);
   p.voiceSpeed = clamp(Number(p.voiceSpeed ?? TTS_VOICE.defaultSpeed), 0.7, 1.2);
+  p.voice = VOICE_OPTIONS.some(([id]) => id === p.voice) ? p.voice : DEFAULT_VOICE;
   p.musicUpload = typeof p.musicUpload === 'string' && p.musicUpload.startsWith('data:audio/') ? p.musicUpload : null;
   p.logo = typeof p.logo === 'string' && p.logo.startsWith('data:image/') ? p.logo : null;
   const scenes = Array.isArray(p.scenes) ? p.scenes.slice(0, 40) : [];
@@ -81,6 +82,9 @@ function sanitize(raw) {
     logo: typeof s.logo === 'string' && s.logo.startsWith('data:image/') ? s.logo : null,
     voiceAudio: typeof s.voiceAudio === 'string' && s.voiceAudio.startsWith('data:audio/') ? s.voiceAudio : null,
     voiceMime: s.voiceMime || null,
+    voiceSource: s.voiceSource === 'tts' ? 'tts' : (s.voiceAudio ? 'user' : null),
+    voiceId: typeof s.voiceId === 'string' ? s.voiceId : null,
+    voiceRate: typeof s.voiceRate === 'string' ? s.voiceRate : null,
   }));
   return p;
 }
@@ -271,16 +275,20 @@ function renderEditor() {
   speakBtn.onclick = async () => {
     try {
       notify('جارٍ توليد الصوت العربي…');
-      const { blob } = await synthesizeArabic(s.voiceText || s.text, { speed: state.project.voiceSpeed });
-      const url = URL.createObjectURL(blob);
+      const made = await synthesizeWithFallback(s.voiceText || s.text, {
+        voice: state.project.voice,
+        speed: state.project.voiceSpeed,
+        onFallback: () => notify('تعذّر الصوت الطبيعي؛ استُخدم الصوت الاحتياطي.'),
+      });
+      const url = URL.createObjectURL(made.blob);
       const audio = new Audio(url);
       audio.onended = () => URL.revokeObjectURL(url);
       await audio.play();
-      notify('هذه قراءة Piper داخل المتصفح، وتُدمج في التصدير إن لم يوجد تسجيل.');
+      notify(made.source === 'azure' ? 'معاينة الصوت المختار لهذا المشهد.' : 'معاينة الصوت الاحتياطي.');
     } catch (e) {
       try {
         speakArabic(s.voiceText || s.text, state.project.dialect);
-        notify('تعذّر صوت Piper؛ استُخدمت قراءة المتصفح للمعاينة فقط.');
+        notify('تعذّر توليد الصوت؛ استُخدمت قراءة المتصفح للمعاينة فقط.');
       } catch (err) { notify(e.message || err.message); }
     }
   };
@@ -291,9 +299,16 @@ function renderEditor() {
   ttsBtn.onclick = async () => {
     try {
       notify('جارٍ توليد تعليق هذا المشهد…');
-      const { blob } = await synthesizeArabic(s.voiceText || s.text, { speed: state.project.voiceSpeed });
-      s.voiceAudio = await blobToDataUrl(blob);
-      s.voiceMime = 'audio/wav';
+      const made = await synthesizeWithFallback(s.voiceText || s.text, {
+        voice: state.project.voice,
+        speed: state.project.voiceSpeed,
+        onFallback: () => notify('تعذّر الصوت الطبيعي؛ استُخدم الصوت الاحتياطي.'),
+      });
+      s.voiceAudio = await blobToDataUrl(made.blob);
+      s.voiceMime = made.mime;
+      s.voiceSource = 'tts';
+      s.voiceId = made.source === 'piper' ? 'piper' : state.project.voice;
+      s.voiceRate = rateForSpeed(state.project.voiceSpeed);
       scheduleSave();
       renderEditor();
       notify('حُفظ التعليق المولَّد وسيُدمج في التصدير.');
@@ -309,6 +324,9 @@ function renderEditor() {
         const blob = await state.recorder.stop();
         s.voiceAudio = await blobToDataUrl(blob);
         s.voiceMime = blob.type;
+        s.voiceSource = 'user';
+        s.voiceId = null;
+        s.voiceRate = null;
         scheduleSave();
         renderEditor();
         notify('حُفظ تسجيل هذا المشهد وسيُدمج في التصدير.');
@@ -327,6 +345,9 @@ function renderEditor() {
     if (!file) return;
     s.voiceAudio = await blobToDataUrl(file);
     s.voiceMime = file.type;
+    s.voiceSource = 'user';
+    s.voiceId = null;
+    s.voiceRate = null;
     scheduleSave();
     notify('رُفع تسجيل المشهد.');
     renderEditor();
@@ -341,12 +362,12 @@ function renderEditor() {
     clear.type = 'button';
     clear.className = 'subtle';
     clear.textContent = 'حذف التسجيل';
-    clear.onclick = () => { s.voiceAudio = null; scheduleSave(); renderEditor(); };
+    clear.onclick = () => { s.voiceAudio = null; s.voiceSource = null; s.voiceId = null; s.voiceRate = null; scheduleSave(); renderEditor(); };
     voice.append(ok, clear);
   } else {
     const miss = document.createElement('p');
     miss.className = 'hint';
-    miss.textContent = 'بدون تسجيل، يولّد التصدير تعليقًا عربيًا مشكّلًا بصوت Piper. يمكنك التسجيل أو رفع ملف بدلًا منه.';
+    miss.textContent = 'بدون تسجيل، يولّد التصدير التعليق بالصوت المختار. التسجيل ورفع الملف يبقيان متاحين.';
     voice.append(miss);
   }
   el.append(voice);
@@ -430,6 +451,7 @@ function syncSettings() {
   $('musicSource').value = state.project.musicSource || 'procedural';
   $('musicVolume').value = String(state.project.musicVolume ?? 0.32);
   if ($('voiceSpeed')) $('voiceSpeed').value = String(state.project.voiceSpeed ?? TTS_VOICE.defaultSpeed);
+  if ($('voice')) $('voice').value = state.project.voice || DEFAULT_VOICE;
   $('projectName').value = state.projectName;
   const [w, h] = SIZES[state.project.ratio];
   canvas.width = w;
@@ -455,6 +477,7 @@ async function playPreview() {
   try {
     notify('جارٍ تجهيز الصوت للمعاينة…');
     const voiced = await ensureProjectVoice(state.project);
+    if (voiced.fallback) notify('تعذّر الصوت الطبيعي؛ استُخدم الصوت الاحتياطي.');
     const buf = await mixProjectAudio(voiced.project);
     const ctx = new AudioContext();
     const src = ctx.createBufferSource();
@@ -572,7 +595,7 @@ function bind() {
     drawFrame(canvas, state.project, state.position, { preview: true });
     updateClock();
   };
-  ['title', 'idea', 'kind', 'dialect', 'ratio', 'grade', 'mood', 'musicSource'].forEach((k) => {
+  ['title', 'idea', 'kind', 'dialect', 'ratio', 'grade', 'mood', 'musicSource', 'voice'].forEach((k) => {
     $(k).addEventListener('input', () => {
       state.project[k] = $(k).value;
       if (k === 'ratio') syncSettings();
@@ -721,7 +744,7 @@ async function boot() {
   $('exportHint').textContent = caps.webcodecsVideo
     ? (caps.webcodecsAac ? 'التصدير: MP4 سلس ٣٠ إطارًا (H.264 + AAC).' : 'التصدير: H.264 ثم دمج AAC عبر الأداة الاحتياطية داخل المتصفح.')
     : 'WebCodecs غير متاح؛ سيُستخدم المسار الاحتياطي.';
-  notify(`التعليق الافتراضي: ${TTS_VOICE.attribution}. التسجيل والرفع يبقيان متاحين.`);
+  notify('التعليق الافتراضي: حامد — صوت رجالي سعودي. التسجيل والرفع يبقيان متاحين.');
   if (!speechAvailable()) notify('قراءة المتصفح غير متاحة؛ سيُستخدم صوت Piper أو التسجيل.');
   if (isAiSceneGenerationEnabled()) $('aiSlot').hidden = false;
 
@@ -738,7 +761,7 @@ window.DurraStudio = {
   getState: () => state,
   exportNow: runExport,
   drawAt: (t) => drawFrame(canvas, state.project, t),
-  synthesize: (text) => synthesizeArabic(text),
+  synthesize: (text, opts) => synthesizeWithFallback(text, { voice: state.project.voice, speed: state.project.voiceSpeed, ...opts }),
   ensureVoice: () => ensureProjectVoice(state.project),
 };
 

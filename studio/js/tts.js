@@ -1,4 +1,4 @@
-/** Client-side Piper TTS: ar_JO-clartts (CC BY 4.0), lazy-loaded. */
+/** Arabic voice: Azure neural by default, Piper ar_JO-clartts as offline fallback. */
 
 import { blobToDataUrl } from './voice.js';
 
@@ -222,35 +222,160 @@ export async function synthesizeToDataUrl(text, opts) {
   return blobToDataUrl(blob);
 }
 
-/** Fill missing scene voice tracks from diacritized text. Mic/upload stay preferred. */
+/** Fill missing scene voice tracks. Recorded or uploaded audio stays preferred. */
 export async function ensureProjectVoice(project, onProgress) {
   const clone = JSON.parse(JSON.stringify(project));
-  const pending = clone.scenes.filter((s) => !s.voiceAudio && String(s.voiceText || '').trim());
-  if (!pending.length) return { project: clone, synthesized: 0, failed: 0 };
+  const voice = clone.voice || DEFAULT_VOICE;
+  const speed = clone.voiceSpeed ?? TTS_VOICE.defaultSpeed;
+  const rate = rateForSpeed(speed);
+  const pending = clone.scenes.filter((s) => {
+    if (!String(s.voiceText || '').trim()) return false;
+    if (!s.voiceAudio) return true;
+    return s.voiceSource === 'tts' && (s.voiceId !== voice || s.voiceRate !== rate);
+  });
+  if (!pending.length) return { project: clone, synthesized: 0, failed: 0, fallback: 0 };
 
   let synthesized = 0;
   let failed = 0;
+  let fallback = 0;
   for (let i = 0; i < clone.scenes.length; i++) {
     const scene = clone.scenes[i];
-    if (scene.voiceAudio || !String(scene.voiceText || '').trim()) continue;
+    const needs = String(scene.voiceText || '').trim() && (
+      !scene.voiceAudio || (scene.voiceSource === 'tts' && (scene.voiceId !== voice || scene.voiceRate !== rate))
+    );
+    if (!needs) continue;
     onProgress?.(
       0.02 + (synthesized + failed) / Math.max(1, pending.length) * 0.2,
       `توليد تعليق المشهد ${i + 1}`
     );
     try {
-      scene.voiceAudio = await synthesizeToDataUrl(scene.voiceText, {
+      const made = await synthesizeWithFallbackDataUrl(scene.voiceText, {
+        voice,
+        rate,
+        speed,
         onProgress,
-        speed: clone.voiceSpeed ?? TTS_VOICE.defaultSpeed,
+        onFallback: () => { fallback += 1; },
       });
-      scene.voiceMime = 'audio/wav';
+      scene.voiceAudio = made.dataUrl;
+      scene.voiceMime = made.mime;
       scene.voiceSource = 'tts';
+      scene.voiceId = made.source === 'piper' ? 'piper' : voice;
+      scene.voiceRate = rate;
       synthesized += 1;
     } catch (err) {
       console.warn('tts failed', err);
       failed += 1;
     }
   }
-  return { project: clone, synthesized, failed };
+  return { project: clone, synthesized, failed, fallback };
+}
+
+export const AZURE_TTS_URL = 'https://dspibedzuxtddpbzvxeu.supabase.co/functions/v1/durra-tts';
+export const VOICE_OPTIONS = [
+  ['ar-SA-HamedNeural', 'حامد — صوت رجالي سعودي'],
+  ['ar-SA-ZariyahNeural', 'زارية — صوت نسائي سعودي'],
+  ['piper', 'الصوت الاحتياطي (بدون إنترنت)'],
+];
+export const DEFAULT_VOICE = 'ar-SA-HamedNeural';
+
+const azureCache = new Map();
+const azureInflight = new Map();
+
+/** Map the 0.9 speed multiplier to Azure rate. 0.9 → -8%. Never send the raw multiplier. */
+export function rateForSpeed(speed = TTS_VOICE.defaultSpeed) {
+  const s = Math.min(1.2, Math.max(0.7, Number(speed) || TTS_VOICE.defaultSpeed));
+  const pct = Math.round((s - 1) * 80);
+  if (pct === 0) return '+0%';
+  return pct > 0 ? `+${pct}%` : `${pct}%`;
+}
+
+function splitSceneText(text, max = 1500) {
+  const clean = String(text || '').trim();
+  if (clean.length <= max) return [clean];
+  const parts = [];
+  let rest = clean;
+  while (rest.length > max) {
+    let cut = rest.lastIndexOf(' ', max);
+    if (cut < max * 0.5) cut = max;
+    parts.push(rest.slice(0, cut).trim());
+    rest = rest.slice(cut).trim();
+  }
+  if (rest) parts.push(rest);
+  return parts.filter(Boolean);
+}
+
+async function fetchAzureChunk(text, voice, rate) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 35000);
+  try {
+    const res = await fetch(AZURE_TTS_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text, voice, rate }),
+      signal: ctrl.signal,
+    });
+    const type = res.headers.get('content-type') || '';
+    if (!res.ok || !type.includes('audio')) {
+      let message = 'تعذّر توليد الصوت الطبيعي.';
+      try {
+        const err = await res.json();
+        if (err?.message) message = err.message;
+      } catch (_) {}
+      throw new Error(message);
+    }
+    const blob = await res.blob();
+    if (!blob.size) throw new Error('عاد الرد الصوتي فارغًا.');
+    return new Blob([blob], { type: 'audio/mpeg' });
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function synthesizeAzure(text, voice, rate) {
+  const key = `${text}|${voice}|${rate}`;
+  if (azureCache.has(key)) return azureCache.get(key);
+  if (azureInflight.has(key)) return azureInflight.get(key);
+  const job = (async () => {
+    const chunks = splitSceneText(text);
+    const blobs = [];
+    for (const chunk of chunks) blobs.push(await fetchAzureChunk(chunk, voice, rate));
+    const blob = blobs.length === 1 ? blobs[0] : new Blob(blobs, { type: 'audio/mpeg' });
+    const packed = { blob, mime: 'audio/mpeg', text, voice, rate, source: 'azure' };
+    azureCache.set(key, packed);
+    return packed;
+  })().finally(() => azureInflight.delete(key));
+  azureInflight.set(key, job);
+  return job;
+}
+
+/**
+ * Natural Azure voice with Piper fallback.
+ * voice: ar-SA-HamedNeural | ar-SA-ZariyahNeural | piper
+ */
+export async function synthesizeWithFallback(text, { voice = DEFAULT_VOICE, rate, speed, onProgress, onFallback } = {}) {
+  const clean = String(text || '').trim();
+  if (!clean) throw new Error('لا يوجد نص للتعليق.');
+  const resolvedRate = rate || rateForSpeed(speed ?? TTS_VOICE.defaultSpeed);
+  const chosen = VOICE_OPTIONS.some(([id]) => id === voice) ? voice : DEFAULT_VOICE;
+
+  if (chosen !== 'piper' && navigator.onLine !== false) {
+    try {
+      return await synthesizeAzure(clean, chosen, resolvedRate);
+    } catch (err) {
+      console.warn('azure tts failed', err);
+      onFallback?.(err);
+    }
+  } else if (chosen !== 'piper') {
+    onFallback?.(new Error('لا يوجد اتصال.'));
+  }
+
+  const piper = await synthesizeArabic(clean, { speed: speed ?? TTS_VOICE.defaultSpeed, onProgress });
+  return { blob: piper.blob, mime: 'audio/wav', text: clean, voice: 'piper', rate: resolvedRate, source: 'piper', duration: piper.duration };
+}
+
+export async function synthesizeWithFallbackDataUrl(text, opts) {
+  const result = await synthesizeWithFallback(text, opts);
+  return { dataUrl: await blobToDataUrl(result.blob), mime: result.mime, source: result.source };
 }
 
 export function ttsRuntimeInfo() {

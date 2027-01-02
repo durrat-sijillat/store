@@ -313,6 +313,7 @@ export async function exportProjectMp4(canvas, project, onProgress) {
   const notes = [];
   if (voiced.synthesized) notes.push(`دُمج تعليق صوتي مولَّد لـ ${voiced.synthesized} مشاهد.`);
   if (voiced.failed) notes.push('تعذّر توليد بعض التعليقات؛ بقيت الموسيقى في تلك المشاهد.');
+  if (voiced.fallback) notes.push('تعذّر الصوت الطبيعي في بعض المشاهد؛ استُخدم الصوت الاحتياطي.');
   if (rmsLevel(audioBuffer) < 0.0008) notes.push('المسار الصوتي شبه صامت.');
 
   try {
