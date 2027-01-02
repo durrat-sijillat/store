@@ -660,7 +660,32 @@ async function runExport() {
   }
 }
 
+const THEME_KEY = 'durra-studio-theme';
+
+function currentTheme() {
+  return document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
+}
+
+function applyTheme(theme, persist) {
+  const next = theme === 'light' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', next);
+  document.documentElement.style.colorScheme = next;
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.setAttribute('content', next === 'light' ? '#FBF8F1' : '#0C1E3C');
+  const toggle = $('themeToggle');
+  if (toggle) {
+    toggle.textContent = next === 'light' ? '🌙 ليلي' : '☀️ نهاري';
+    toggle.setAttribute('aria-pressed', next === 'light' ? 'true' : 'false');
+    toggle.setAttribute('aria-label', next === 'light' ? 'التبديل إلى المظهر الليلي' : 'التبديل إلى المظهر النهاري');
+  }
+  if (persist) {
+    try { localStorage.setItem(THEME_KEY, next); } catch (_) {}
+  }
+}
+
 function bind() {
+  applyTheme(currentTheme(), false);
+  $('themeToggle').onclick = () => applyTheme(currentTheme() === 'light' ? 'dark' : 'light', true);
   $('play').onclick = playPreview;
   document.querySelectorAll('[data-duration]').forEach((btn) => {
     btn.onclick = () => applyTotalDuration(Number(btn.dataset.duration));

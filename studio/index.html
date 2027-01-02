@@ -1,6 +1,20 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
+  <script>
+    (function () {
+      var theme = 'dark';
+      try {
+        var stored = localStorage.getItem('durra-studio-theme');
+        if (stored === 'light' || stored === 'dark') theme = stored;
+        else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) theme = 'light';
+      } catch (e) {
+        if (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) theme = 'light';
+      }
+      document.documentElement.setAttribute('data-theme', theme);
+      document.documentElement.style.colorScheme = theme;
+    })();
+  </script>
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-G2PMHRQRS5"></script>
   <script>
     window.dataLayer = window.dataLayer || [];
@@ -38,6 +52,7 @@
       <span id="saved">محفوظ على جهازك</span>
       <select id="projectList" aria-label="المشاريع المحفوظة"></select>
       <button type="button" class="subtle" id="newProject">مشروع جديد</button>
+      <button type="button" class="subtle" id="themeToggle" aria-label="تبديل المظهر">☀️ نهاري</button>
       <button type="button" class="primary" id="export">تصدير MP4</button>
     </div>
   </header>
