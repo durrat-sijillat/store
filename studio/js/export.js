@@ -1,8 +1,8 @@
-/** Offline 30fps MP4 export: WebCodecs → ffmpeg.wasm → MediaRecorder. */
+/** Offline 30fps MP4 export with bounded memory and a lower-resolution fallback. */
 
 import { Muxer, ArrayBufferTarget } from '../vendor/mp4-muxer.mjs';
 import { FFmpeg } from '../vendor/ffmpeg/index.js';
-import { drawFrame, seekSceneMedia, totalDuration, SIZES, loadFonts } from './engine.js';
+import { drawFrame, seekSceneMedia, totalDuration, SIZES, FALLBACK_SIZES, loadFonts, setRenderSize, frameSize } from './engine.js';
 import { mixProjectAudio, audioBufferToWav, rmsLevel } from './audio.js';
 import { ensureProjectVoice } from './tts.js';
 
@@ -18,7 +18,16 @@ function even(n) {
   return n % 2 === 0 ? n : n - 1;
 }
 
-export async function detectExportCaps() {
+function yieldUi() {
+  return new Promise((resolve) => setTimeout(resolve, 0));
+}
+
+function report(onProgress, p, msg) {
+  const pct = Math.max(0, Math.min(100, Math.round(p * 100)));
+  onProgress?.(p, `${pct}٪ — ${msg}`);
+}
+
+export async function detectExportCaps(width = 1080, height = 1920) {
   const caps = {
     webcodecsVideo: false,
     webcodecsAac: false,
@@ -26,11 +35,11 @@ export async function detectExportCaps() {
     mediaRecorder: typeof MediaRecorder !== 'undefined',
   };
   if (typeof VideoEncoder === 'undefined') return caps;
-  const codecs = ['avc1.4d0028', 'avc1.420028', 'avc1.640028', 'avc1.42001f'];
+  const codecs = ['avc1.4d0028', 'avc1.420028', 'avc1.640028', 'avc1.42001f', 'avc1.42001e'];
   for (const codec of codecs) {
     try {
       const r = await VideoEncoder.isConfigSupported({
-        codec, width: 1080, height: 1920, bitrate: 6_000_000, framerate: FPS,
+        codec, width: even(width), height: even(height), bitrate: 4_000_000, framerate: FPS,
       });
       if (r.supported) {
         caps.webcodecsVideo = true;
@@ -50,24 +59,26 @@ export async function detectExportCaps() {
   return caps;
 }
 
-async function encodeVideoWebCodecs(canvas, project, codec, onProgress) {
-  const [width, height] = SIZES[project.ratio] || SIZES.vertical;
-  const muxer = new Muxer({
-    target: new ArrayBufferTarget(),
-    video: { codec: 'avc', width: even(width), height: even(height) },
-    fastStart: 'in-memory',
-    firstTimestampBehavior: 'offset',
-  });
+async function waitForQueue(encoder, limit = 4) {
+  let spins = 0;
+  while (encoder.encodeQueueSize > limit) {
+    await yieldUi();
+    spins += 1;
+    if (spins > 400) throw new Error('توقّف مشفّر الفيديو عن استقبال الإطارات.');
+  }
+}
+
+async function encodeFrames(canvas, project, codec, width, height, onVideoChunk, onProgress, progressBase, progressSpan) {
   let encoderError = null;
   const encoder = new VideoEncoder({
-    output: (chunk, meta) => muxer.addVideoChunk(chunk, meta),
+    output: onVideoChunk,
     error: (e) => { encoderError = e; },
   });
   encoder.configure({
     codec,
     width: even(width),
     height: even(height),
-    bitrate: 6_000_000,
+    bitrate: width * height > 1_200_000 ? 6_000_000 : 3_500_000,
     framerate: FPS,
     avc: { format: 'avc' },
     colorSpace: VIDEO_COLOR,
@@ -87,42 +98,21 @@ async function encodeVideoWebCodecs(canvas, project, codec, onProgress) {
     });
     encoder.encode(frame, { keyFrame: i % FPS === 0 });
     frame.close();
-    if (encoder.encodeQueueSize > 8) {
-      await new Promise((r) => setTimeout(r, 0));
+    await waitForQueue(encoder);
+    if (i % 2 === 0 || i === frames - 1) {
+      onProgress?.( progressBase + (i / frames) * progressSpan, `ترميز الإطار ${i + 1} من ${frames}`);
     }
-    if (i % 3 === 0) onProgress?.(i / frames * 0.72, `ترميز الإطار ${i + 1} من ${frames}`);
+    if (i % 4 === 0) await yieldUi();
   }
   await encoder.flush();
   encoder.close();
-  muxer.finalize();
-  return new Blob([muxer.target.buffer], { type: 'video/mp4' });
+  if (encoderError) throw encoderError;
 }
 
-async function encodeAvAacWebCodecs(canvas, project, codec, audioBuffer, onProgress) {
-  const [width, height] = SIZES[project.ratio] || SIZES.vertical;
-  const muxer = new Muxer({
-    target: new ArrayBufferTarget(),
-    video: { codec: 'avc', width: even(width), height: even(height) },
-    audio: { codec: 'aac', sampleRate: audioBuffer.sampleRate, numberOfChannels: 2 },
-    fastStart: 'in-memory',
-    firstTimestampBehavior: 'offset',
-  });
+async function encodeAudioAac(audioBuffer, onChunk) {
   let encoderError = null;
-  const video = new VideoEncoder({
-    output: (chunk, meta) => muxer.addVideoChunk(chunk, meta),
-    error: (e) => { encoderError = e; },
-  });
-  video.configure({
-    codec,
-    width: even(width),
-    height: even(height),
-    bitrate: 6_000_000,
-    framerate: FPS,
-    avc: { format: 'avc' },
-    colorSpace: VIDEO_COLOR,
-  });
   const audio = new AudioEncoder({
-    output: (chunk, meta) => muxer.addAudioChunk(chunk, meta),
+    output: onChunk,
     error: (e) => { encoderError = e; },
   });
   audio.configure({
@@ -131,28 +121,11 @@ async function encodeAvAacWebCodecs(canvas, project, codec, audioBuffer, onProgr
     numberOfChannels: 2,
     bitrate: 160000,
   });
-
-  const duration = totalDuration(project);
-  const frames = Math.max(1, Math.round(duration * FPS));
-  for (let i = 0; i < frames; i++) {
-    if (encoderError) throw encoderError;
-    const t = i / FPS;
-    await seekSceneMedia(project, t);
-    drawFrame(canvas, project, t);
-    const frame = new VideoFrame(canvas, {
-      timestamp: Math.round((i * 1_000_000) / FPS),
-      duration: Math.round(1_000_000 / FPS),
-      colorSpace: { primaries: 'bt709', transfer: 'iec61966-2-1', matrix: 'rgb', fullRange: true },
-    });
-    video.encode(frame, { keyFrame: i % FPS === 0 });
-    frame.close();
-    if (i % 3 === 0) onProgress?.(i / frames * 0.7, `ترميز الإطار ${i + 1} من ${frames}`);
-  }
-
   const hop = 1024;
   const ch0 = audioBuffer.getChannelData(0);
-  const ch1 = audioBuffer.getChannelData(1);
+  const ch1 = audioBuffer.numberOfChannels > 1 ? audioBuffer.getChannelData(1) : ch0;
   for (let offset = 0; offset < audioBuffer.length; offset += hop) {
+    if (encoderError) throw encoderError;
     const n = Math.min(hop, audioBuffer.length - offset);
     const planar = new Float32Array(n * 2);
     planar.set(ch0.subarray(offset, offset + n), 0);
@@ -167,12 +140,47 @@ async function encodeAvAacWebCodecs(canvas, project, codec, audioBuffer, onProgr
     });
     audio.encode(data);
     data.close();
+    if (audio.encodeQueueSize > 8) await yieldUi();
   }
-
-  await video.flush();
   await audio.flush();
-  video.close();
   audio.close();
+  if (encoderError) throw encoderError;
+}
+
+async function encodeAvAacWebCodecs(canvas, project, codec, audioBuffer, onProgress) {
+  const [width, height] = frameSize(project);
+  const muxer = new Muxer({
+    target: new ArrayBufferTarget(),
+    video: { codec: 'avc', width: even(width), height: even(height) },
+    audio: { codec: 'aac', sampleRate: audioBuffer.sampleRate, numberOfChannels: 2 },
+    fastStart: 'in-memory',
+    firstTimestampBehavior: 'offset',
+  });
+  await encodeFrames(
+    canvas, project, codec, width, height,
+    (chunk, meta) => muxer.addVideoChunk(chunk, meta),
+    onProgress, 0.28, 0.58,
+  );
+  onProgress?.( 0.88, 'ترميز الصوت');
+  await encodeAudioAac(audioBuffer, (chunk, meta) => muxer.addAudioChunk(chunk, meta));
+  muxer.finalize();
+  const buffer = muxer.target.buffer;
+  return new Blob([buffer], { type: 'video/mp4' });
+}
+
+async function encodeVideoWebCodecs(canvas, project, codec, onProgress) {
+  const [width, height] = frameSize(project);
+  const muxer = new Muxer({
+    target: new ArrayBufferTarget(),
+    video: { codec: 'avc', width: even(width), height: even(height) },
+    fastStart: 'in-memory',
+    firstTimestampBehavior: 'offset',
+  });
+  await encodeFrames(
+    canvas, project, codec, width, height,
+    (chunk, meta) => muxer.addVideoChunk(chunk, meta),
+    onProgress, 0.28, 0.5,
+  );
   muxer.finalize();
   return new Blob([muxer.target.buffer], { type: 'video/mp4' });
 }
@@ -182,7 +190,7 @@ async function getFfmpeg(onProgress) {
   if (ffmpegSingleton?.loaded) return ffmpegSingleton;
   const ffmpeg = new FFmpeg();
   ffmpeg.on('progress', ({ progress }) => {
-    onProgress?.(0.78 + Math.min(0.2, progress * 0.2), 'دمج الصوت داخل ملف MP4');
+    onProgress?.( 0.78 + Math.min(0.18, progress * 0.18), 'دمج الصوت داخل ملف MP4');
   });
   const base = new URL('../vendor/', import.meta.url);
   await ffmpeg.load({
@@ -195,25 +203,14 @@ async function getFfmpeg(onProgress) {
 }
 
 async function muxWithFfmpeg(videoBlob, wavBlob, onProgress) {
-  onProgress?.(0.76, 'تحميل أداة الدمج الاحتياطية');
+  onProgress?.( 0.8, 'تحميل أداة الدمج الاحتياطية');
   const ffmpeg = await getFfmpeg(onProgress);
-  const videoBytes = new Uint8Array(await videoBlob.arrayBuffer());
-  const wavBytes = new Uint8Array(await wavBlob.arrayBuffer());
-  await ffmpeg.writeFile('video.mp4', videoBytes);
-  await ffmpeg.writeFile('audio.wav', wavBytes);
+  await ffmpeg.writeFile('video.mp4', new Uint8Array(await videoBlob.arrayBuffer()));
+  await ffmpeg.writeFile('audio.wav', new Uint8Array(await wavBlob.arrayBuffer()));
   await ffmpeg.exec([
-    '-i', 'video.mp4',
-    '-i', 'audio.wav',
-    '-c:v', 'copy',
-    '-c:a', 'aac',
-    '-b:a', '160k',
-    '-colorspace', 'bt709',
-    '-color_primaries', 'bt709',
-    '-color_trc', 'iec61966-2-1',
-    '-color_range', 'pc',
-    '-shortest',
-    '-movflags', '+faststart',
-    'out.mp4',
+    '-i', 'video.mp4', '-i', 'audio.wav',
+    '-c:v', 'copy', '-c:a', 'aac', '-b:a', '160k',
+    '-shortest', '-movflags', '+faststart', 'out.mp4',
   ]);
   const data = await ffmpeg.readFile('out.mp4');
   try { await ffmpeg.deleteFile('video.mp4'); } catch (_) {}
@@ -223,127 +220,138 @@ async function muxWithFfmpeg(videoBlob, wavBlob, onProgress) {
 }
 
 async function encodeFullFfmpeg(canvas, project, wavBlob, onProgress) {
-  onProgress?.(0.05, 'المسار الاحتياطي: ترميز الصور ثم FFmpeg');
+  onProgress?.( 0.26, 'المسار الاحتياطي: ترميز المقاطع ثم الدمج');
   const ffmpeg = await getFfmpeg(onProgress);
   const duration = totalDuration(project);
   const frames = Math.max(1, Math.round(duration * FPS));
-  for (let i = 0; i < frames; i++) {
-    const t = i / FPS;
-    await seekSceneMedia(project, t);
-    drawFrame(canvas, project, t);
-    const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.86));
-    const name = `f${String(i).padStart(5, '0')}.jpg`;
-    await ffmpeg.writeFile(name, new Uint8Array(await blob.arrayBuffer()));
-    if (i % 2 === 0) onProgress?.(0.08 + (i / frames) * 0.6, `حفظ الإطار ${i + 1} من ${frames}`);
+  const segmentFrames = FPS * 3;
+  const segments = Math.ceil(frames / segmentFrames);
+  const list = [];
+
+  for (let s = 0; s < segments; s++) {
+    const start = s * segmentFrames;
+    const end = Math.min(frames, start + segmentFrames);
+    for (let i = start; i < end; i++) {
+      const t = i / FPS;
+      await seekSceneMedia(project, t);
+      drawFrame(canvas, project, t);
+      const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.82));
+      if (!blob) throw new Error('تعذّر حفظ إطار الفيديو.');
+      const name = `f${String(i - start).padStart(4, '0')}.jpg`;
+      await ffmpeg.writeFile(name, new Uint8Array(await blob.arrayBuffer()));
+      if (i % 3 === 0) {
+        onProgress?.( 0.28 + (i / frames) * 0.5, `حفظ الإطار ${i + 1} من ${frames}`);
+      }
+      if (i % 2 === 0) await yieldUi();
+    }
+    const seg = `seg${String(s).padStart(3, '0')}.mp4`;
+    await ffmpeg.exec([
+      '-framerate', String(FPS),
+      '-i', 'f%04d.jpg',
+      '-c:v', 'libx264',
+      '-pix_fmt', 'yuv420p',
+      '-r', String(FPS),
+      '-movflags', '+faststart',
+      seg,
+    ]);
+    for (let i = start; i < end; i++) {
+      try { await ffmpeg.deleteFile(`f${String(i - start).padStart(4, '0')}.jpg`); } catch (_) {}
+    }
+    list.push(`file ${seg}`);
+    onProgress?.( 0.28 + (end / frames) * 0.5, `اكتمل المقطع ${s + 1} من ${segments}`);
   }
+
+  await ffmpeg.writeFile('list.txt', new TextEncoder().encode(list.join('\n')));
   await ffmpeg.writeFile('audio.wav', new Uint8Array(await wavBlob.arrayBuffer()));
   await ffmpeg.exec([
-    '-framerate', String(FPS),
-    '-i', 'f%05d.jpg',
+    '-f', 'concat', '-safe', '0', '-i', 'list.txt',
     '-i', 'audio.wav',
-    '-c:v', 'libx264',
-    '-pix_fmt', 'yuv420p',
-    '-colorspace', 'bt709',
-    '-color_primaries', 'bt709',
-    '-color_trc', 'iec61966-2-1',
-    '-color_range', 'pc',
-    '-r', String(FPS),
-    '-c:a', 'aac',
-    '-b:a', '160k',
-    '-shortest',
-    '-movflags', '+faststart',
-    'out.mp4',
+    '-c:v', 'copy', '-c:a', 'aac', '-b:a', '160k',
+    '-shortest', '-movflags', '+faststart', 'out.mp4',
   ]);
   const data = await ffmpeg.readFile('out.mp4');
-  for (let i = 0; i < frames; i++) {
-    try { await ffmpeg.deleteFile(`f${String(i).padStart(5, '0')}.jpg`); } catch (_) {}
+  for (let s = 0; s < segments; s++) {
+    try { await ffmpeg.deleteFile(`seg${String(s).padStart(3, '0')}.mp4`); } catch (_) {}
   }
+  try { await ffmpeg.deleteFile('list.txt'); } catch (_) {}
+  try { await ffmpeg.deleteFile('audio.wav'); } catch (_) {}
+  try { await ffmpeg.deleteFile('out.mp4'); } catch (_) {}
   return new Blob([data.buffer], { type: 'video/mp4' });
 }
 
-async function encodeMediaRecorder(canvas, project, audioBuffer, onProgress) {
-  onProgress?.(0.02, 'الملاذ الأخير: تسجيل حي — قد ينخفض معدل الإطارات');
-  const duration = totalDuration(project);
-  const stream = canvas.captureStream(FPS);
-  const ctx = new AudioContext({ sampleRate: audioBuffer.sampleRate });
-  const dest = ctx.createMediaStreamDestination();
-  const src = ctx.createBufferSource();
-  src.buffer = audioBuffer;
-  src.connect(dest);
-  dest.stream.getAudioTracks().forEach((t) => stream.addTrack(t));
-  const mime = ['video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm'].find((t) => MediaRecorder.isTypeSupported(t));
-  if (!mime) throw new Error('لا يوجد مسجّل فيديو مدعوم.');
-  const rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 6_000_000 });
-  const chunks = [];
-  rec.ondataavailable = (e) => { if (e.data.size) chunks.push(e.data); };
-  const done = new Promise((resolve, reject) => {
-    rec.onstop = resolve;
-    rec.onerror = () => reject(new Error('تعذّر التسجيل الحي.'));
-  });
-  rec.start(200);
-  src.start();
-  const began = performance.now();
-  await new Promise((resolve) => {
-    const tick = () => {
-      const t = Math.min(duration, (performance.now() - began) / 1000);
-      drawFrame(canvas, project, t);
-      onProgress?.(t / duration, 'تسجيل حي جارٍ — أبقِ الصفحة مفتوحة');
-      if (t >= duration) resolve();
-      else requestAnimationFrame(tick);
-    };
-    tick();
-  });
-  rec.stop();
-  src.stop();
-  await done;
-  ctx.close();
-  stream.getTracks().forEach((t) => t.stop());
-  const type = rec.mimeType || mime;
-  return { blob: new Blob(chunks, { type }), ext: type.includes('mp4') ? 'mp4' : 'webm', fallback: true };
+async function encodeAtSize(canvas, project, audioBuffer, wavBlob, size, onProgress) {
+  setRenderSize(size);
+  const [width, height] = size;
+  canvas.width = width;
+  canvas.height = height;
+  const caps = await detectExportCaps(width, height);
+  if (caps.webcodecsVideo && caps.webcodecsAac) {
+    onProgress?.( 0.26, `تصدير ${width}×${height}: H.264 + AAC`);
+    const blob = await encodeAvAacWebCodecs(canvas, project, caps.videoCodec, audioBuffer, onProgress);
+    return { blob, ext: 'mp4', method: 'webcodecs' };
+  }
+  if (caps.webcodecsVideo) {
+    onProgress?.( 0.26, `ترميز الصورة ${width}×${height} ثم دمج AAC`);
+    const videoOnly = await encodeVideoWebCodecs(canvas, project, caps.videoCodec, onProgress);
+    const blob = await muxWithFfmpeg(videoOnly, wavBlob, onProgress);
+    return { blob, ext: 'mp4', method: 'webcodecs+ffmpeg' };
+  }
+  const blob = await encodeFullFfmpeg(canvas, project, wavBlob, onProgress);
+  return { blob, ext: 'mp4', method: 'ffmpeg' };
 }
 
 export async function exportProjectMp4(canvas, project, onProgress) {
-  await loadFonts();
-  onProgress?.(0.01, 'تجهيز الخطوط والصوت');
-  const voiced = await ensureProjectVoice(project, onProgress);
-  const ready = voiced.project;
-  const audioBuffer = await mixProjectAudio(ready, { sampleRate: 48000 });
-  const wavBlob = audioBufferToWav(audioBuffer);
-  const caps = await detectExportCaps();
-  const notes = [];
-  if (voiced.synthesized) notes.push(`دُمج تعليق صوتي مولَّد لـ ${voiced.synthesized} مشاهد.`);
-  if (voiced.failed) notes.push('تعذّر توليد بعض التعليقات؛ بقيت الموسيقى في تلك المشاهد.');
-  if (voiced.fallback) notes.push('تعذّر الصوت الطبيعي في بعض المشاهد؛ استُخدم الصوت الاحتياطي.');
-  if (rmsLevel(audioBuffer) < 0.0008) notes.push('المسار الصوتي شبه صامت.');
+  const started = Date.now();
+  let lastBeat = Date.now();
+  const beat = (p, msg) => {
+    lastBeat = Date.now();
+    report(onProgress, p, msg);
+  };
+  const watchdog = setInterval(() => {
+    if (Date.now() - lastBeat > 90000) {
+      console.warn('export watchdog: no progress');
+    }
+  }, 5000);
 
   try {
-    if (caps.webcodecsVideo && caps.webcodecsAac) {
-      onProgress?.(0.04, 'تصدير WebCodecs: H.264 + AAC');
-      const blob = await encodeAvAacWebCodecs(canvas, ready, caps.videoCodec, audioBuffer, onProgress);
-      onProgress?.(1, 'اكتمل التصدير');
-      return { blob, ext: 'mp4', method: 'webcodecs', notes };
+    await loadFonts();
+    beat(0.01, 'تجهيز الخطوط والصوت');
+    const voiced = await ensureProjectVoice(project, (p, msg) => beat(Math.min(0.2, p), msg || 'تجهيز الصوت'));
+    const ready = voiced.project;
+    beat(0.22, 'مزج الموسيقى والتعليق');
+    const audioBuffer = await mixProjectAudio(ready, { sampleRate: 48000 });
+    beat(0.24, 'تجهيز ملف الصوت');
+    const wavBlob = audioBufferToWav(audioBuffer);
+    const notes = [];
+    if (voiced.synthesized) notes.push(`دُمج تعليق صوتي مولَّد لـ ${voiced.synthesized} مشاهد.`);
+    if (voiced.failed) notes.push('تعذّر توليد بعض التعليقات؛ بقيت الموسيقى في تلك المشاهد.');
+    if (voiced.fallback) notes.push('تعذّر الصوت الطبيعي في بعض المشاهد؛ استُخدم الصوت الاحتياطي.');
+    if (rmsLevel(audioBuffer) < 0.0008) notes.push('المسار الصوتي شبه صامت.');
+
+    const full = SIZES[ready.ratio] || SIZES.vertical;
+    const low = FALLBACK_SIZES[ready.ratio] || FALLBACK_SIZES.vertical;
+    const attempts = [full, low];
+    let lastError = null;
+    for (let i = 0; i < attempts.length; i++) {
+      const size = attempts[i];
+      try {
+        if (i > 0) {
+          notes.push(`تعذّر التصدير بدقة ${full[0]}×${full[1]}؛ استُخدمت ${size[0]}×${size[1]}.`);
+          beat(0.25, `إعادة المحاولة بدقة ${size[0]}×${size[1]}`);
+        }
+        const result = await encodeAtSize(canvas, ready, audioBuffer, wavBlob, size, (p, msg) => beat(p, msg));
+        if (!result.blob || result.blob.size < 1000) throw new Error('ملف التصدير فارغ.');
+        beat(1, 'اكتمل التصدير');
+        notes.push(`مدة التصدير ${Math.round((Date.now() - started) / 1000)} ثانية.`);
+        return { ...result, notes, width: size[0], height: size[1], elapsedMs: Date.now() - started };
+      } catch (err) {
+        lastError = err;
+        console.warn('export attempt failed', size, err);
+      }
     }
-    if (caps.webcodecsVideo) {
-      onProgress?.(0.04, 'ترميز الصورة H.264 ثم دمج AAC');
-      const videoOnly = await encodeVideoWebCodecs(canvas, ready, caps.videoCodec, onProgress);
-      const blob = await muxWithFfmpeg(videoOnly, wavBlob, onProgress);
-      notes.push('رُمِّز الصوت AAC عبر المسار الاحتياطي لأن مشفّر AAC غير متاح في هذا المتصفح.');
-      onProgress?.(1, 'اكتمل التصدير');
-      return { blob, ext: 'mp4', method: 'webcodecs+ffmpeg', notes };
-    }
-    const blob = await encodeFullFfmpeg(canvas, ready, wavBlob, onProgress);
-    notes.push('استُخدم FFmpeg كاملًا لعدم توفر WebCodecs.');
-    onProgress?.(1, 'اكتمل التصدير');
-    return { blob, ext: 'mp4', method: 'ffmpeg', notes };
-  } catch (err) {
-    console.warn('primary export failed', err);
-    notes.push(`تعذّر المسار الأساسي: ${err.message || err}`);
-    try {
-      const rec = await encodeMediaRecorder(canvas, ready, audioBuffer, onProgress);
-      notes.push('تنبيه: هذا تسجيل حي وليس تصديرًا إطارًا بإطار. الجودة ومعدل الإطارات قد ينخفضان.');
-      return { ...rec, method: 'mediarecorder', notes };
-    } catch (err2) {
-      throw new Error(`${err.message || err} | ${err2.message || err2}`);
-    }
+    throw new Error(lastError?.message || 'تعذّر تصدير الفيديو.');
+  } finally {
+    clearInterval(watchdog);
+    setRenderSize(null);
   }
 }

@@ -336,6 +336,7 @@ export async function mixProjectAudio(project, { sampleRate = 48000 } = {}) {
   const voiceVol = project.voiceVolume ?? 1;
   const fade = Math.min(1.2, duration / 6);
 
+  const yieldUi = () => new Promise((resolve) => setTimeout(resolve, 0));
   if (music) {
     const tmp = new AudioBuffer({ length, numberOfChannels: 2, sampleRate });
     copyToChannels(music, tmp);
@@ -353,6 +354,7 @@ export async function mixProjectAudio(project, { sampleRate = 48000 } = {}) {
           if (time >= a && time <= b + 0.18) duck = 0.22;
         }
         out[i] += m[i] * musicVol * env * duck + v[i] * voiceVol;
+        if (i > 0 && i % 240000 === 0) await yieldUi();
       }
     }
   } else {
@@ -366,7 +368,10 @@ export async function mixProjectAudio(project, { sampleRate = 48000 } = {}) {
   // Soft clip
   for (let ch = 0; ch < 2; ch++) {
     const out = mix.getChannelData(ch);
-    for (let i = 0; i < length; i++) out[i] = Math.tanh(out[i]);
+    for (let i = 0; i < length; i++) {
+      out[i] = Math.tanh(out[i]);
+      if (i > 0 && i % 240000 === 0) await yieldUi();
+    }
   }
   return mix;
 }

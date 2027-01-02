@@ -6,7 +6,7 @@ import { speakArabic, stopSpeak, SceneRecorder, blobToDataUrl, speechAvailable }
 import { mixProjectAudio, decodeAudioDataUrl, MOOD_OPTIONS } from './audio.js';
 import { distributeDurations, durationFitHint, estimateSpeechEnd, speechEndSeconds } from './duration.js';
 import { synthesizeWithFallback, ensureProjectVoice, TTS_VOICE, VOICE_OPTIONS, DEFAULT_VOICE, rateForSpeed } from './tts.js';
-import { drawFrame, loadFonts, loadLogo, loadImage, totalDuration, sceneAt, SIZES, GRADES } from './engine.js';
+import { drawFrame, loadFonts, loadLogo, loadImage, totalDuration, sceneAt, SIZES, GRADES, setRenderSize } from './engine.js';
 import { exportProjectMp4, detectExportCaps } from './export.js';
 import { fetchAiScenes, scenesFromAi, speedFromRate, templateIdForBrand, voiceIdFromAi } from './ai-scenes.js';
 
@@ -60,7 +60,7 @@ function confirmDialog(message) {
 function sanitize(raw) {
   const base = defaultProject();
   const p = { ...base, ...(raw || {}) };
-  p.title = String(p.title || 'مشروع جديد').slice(0, 180);
+  p.title = String(p.title || 'مشروع جديد');
   p.idea = String(p.idea || '').slice(0, 4000);
   p.ratio = SIZES[p.ratio] ? p.ratio : 'vertical';
   p.grade = GRADES[p.grade] ? p.grade : 'gold';
@@ -566,6 +566,7 @@ async function playPreview() {
     notify('جارٍ تجهيز الصوت للمعاينة…');
     const voiced = await ensureProjectVoice(state.project);
     if (voiced.fallback) notify('تعذّر الصوت الطبيعي؛ استُخدم الصوت الاحتياطي.');
+    else notify(voiced.synthesized ? 'اكتمل تجهيز الصوت. المعاينة تعمل الآن.' : 'الصوت جاهز. المعاينة تعمل الآن.');
     const buf = await mixProjectAudio(voiced.project);
     const ctx = new AudioContext();
     const src = ctx.createBufferSource();
@@ -575,6 +576,7 @@ async function playPreview() {
     state.previewNodes = { ctx, src };
   } catch (e) {
     console.warn(e);
+    notify('تعذّر تشغيل الصوت في المعاينة: ' + (e.message || e));
   }
   const tick = (now) => {
     if (!state.playing) return;
@@ -625,14 +627,20 @@ async function applyTemplate(id) {
 }
 
 function download(blob, name) {
+  if (!blob || !blob.size) throw new Error('الملف فارغ ولم يُحفظ.');
+  const safe = String(name || 'durra-project').replace(/[\\/:*?"<>|]/g, '-');
   const u = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = u;
-  a.download = name;
+  a.download = safe;
+  a.rel = 'noopener';
+  a.style.display = 'none';
   document.body.append(a);
   a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(u), 60000);
+  setTimeout(() => {
+    a.remove();
+    URL.revokeObjectURL(u);
+  }, 4000);
 }
 
 function fileName() {
@@ -643,12 +651,16 @@ async function runExport() {
   if (state.exporting) return;
   stop();
   state.exporting = true;
+  setRenderSize(null);
   $('exportOverlay').hidden = false;
   $('exportBar').style.width = '0%';
+  if ($('exportPct')) $('exportPct').textContent = '0٪';
   try {
     const result = await exportProjectMp4(canvas, state.project, (p, msg) => {
-      $('exportBar').style.width = `${Math.round(p * 100)}%`;
+      const pct = Math.round(p * 100);
+      $('exportBar').style.width = `${pct}%`;
       $('exportMsg').textContent = msg || '';
+      if ($('exportPct')) $('exportPct').textContent = `${pct}٪`;
     });
     download(result.blob, `${fileName()}.${result.ext}`);
     const extra = (result.notes || []).join(' ');
@@ -667,6 +679,10 @@ async function runExport() {
   } finally {
     state.exporting = false;
     $('exportOverlay').hidden = true;
+    setRenderSize(null);
+    const [w, h] = SIZES[state.project.ratio] || SIZES.vertical;
+    canvas.width = w;
+    canvas.height = h;
     drawFrame(canvas, state.project, state.position, { preview: true });
   }
 }
@@ -686,7 +702,8 @@ function applyTheme(theme, persist) {
   const toggle = $('themeToggle');
   if (toggle) {
     toggle.textContent = next === 'light' ? '🌙 ليلي' : '☀️ نهاري';
-    toggle.setAttribute('aria-pressed', next === 'light' ? 'true' : 'false');
+    toggle.setAttribute('aria-pressed', next === 'dark' ? 'true' : 'false');
+    toggle.dataset.theme = next;
     toggle.setAttribute('aria-label', next === 'light' ? 'التبديل إلى المظهر الليلي' : 'التبديل إلى المظهر النهاري');
   }
   if (persist) {
@@ -733,20 +750,44 @@ function renderAiChips() {
   });
 }
 
+function showAiPreview(result) {
+  const box = $('aiPreview');
+  box.hidden = false;
+  box.replaceChildren();
+  const title = document.createElement('p');
+  title.textContent = `العنوان: ${result.title || ''}`;
+  box.append(title);
+  (result.scenes || []).forEach((scene, i) => {
+    const card = document.createElement('article');
+    const head = document.createElement('strong');
+    head.textContent = `${i + 1}. ${scene.heading || ''}`;
+    const sub = document.createElement('span');
+    sub.textContent = scene.subtext || '';
+    card.append(head, sub);
+    box.append(card);
+  });
+  $('aiApplyRow').hidden = false;
+}
+
+function hideAiPreview() {
+  if ($('aiPreview')) {
+    $('aiPreview').hidden = true;
+    $('aiPreview').replaceChildren();
+  }
+  if ($('aiApplyRow')) $('aiApplyRow').hidden = true;
+}
+
 function chooseReplaceMode() {
   return new Promise((resolve) => {
-    const dlg = $('replaceConfirm');
-    dlg.hidden = false;
     const done = (mode) => {
-      dlg.hidden = true;
-      $('replaceYes').onclick = null;
-      $('replaceAppend').onclick = null;
-      $('replaceNo').onclick = null;
+      $('aiReplace').onclick = null;
+      $('aiAppend').onclick = null;
+      $('aiCancelApply').onclick = null;
       resolve(mode);
     };
-    $('replaceYes').onclick = () => done('replace');
-    $('replaceAppend').onclick = () => done('append');
-    $('replaceNo').onclick = () => done('cancel');
+    $('aiReplace').onclick = () => done('replace');
+    $('aiAppend').onclick = () => done('append');
+    $('aiCancelApply').onclick = () => done('cancel');
   });
 }
 
@@ -770,7 +811,7 @@ function applyAiScenes(result, mode) {
     state.project.dialect = look.dialect;
     state.project.scenes = mapped;
     if (result.title) {
-      state.project.title = String(result.title).slice(0, 180);
+      state.project.title = String(result.title);
       state.projectName = state.project.title;
     }
   }
@@ -803,12 +844,19 @@ async function prepareAiScenes() {
     if (/مدرس|اختبار|ملزمة|طالب|معلم/.test(prompt)) payload.brand = 'school';
     const mock = new URLSearchParams(location.search).has('aiMock');
     const result = await fetchAiScenes(payload, { mock });
+    showAiPreview(result);
+    $('aiSheetStatus').textContent = 'راجع المشاهد ثم اختر الاستبدال أو الإضافة.';
+    state.aiBusy = false;
+    $('aiPrepare').disabled = false;
+    $('aiPrepare').textContent = 'جهّز المشاهد';
     const mode = await chooseReplaceMode();
     if (mode === 'cancel') {
+      hideAiPreview();
       $('aiSheetStatus').textContent = 'أُلغي التطبيق. المشاهد الحالية كما هي.';
       return;
     }
     applyAiScenes(result, mode);
+    hideAiPreview();
     $('aiSheet').hidden = true;
     notify(mode === 'append' ? 'أُضيفت المشاهد ويمكن تعديلها. زر تراجع يعيد المشروع السابق.' : 'جُهّزت المشاهد ويمكن تعديلها. زر تراجع يعيد المشروع السابق.');
   } catch (err) {
@@ -916,7 +964,13 @@ function bind() {
   };
   $('export').onclick = runExport;
   $('saveJson').onclick = () => {
-    download(new Blob([JSON.stringify({ name: state.projectName, project: state.project }, null, 2)], { type: 'application/json' }), `${fileName()}.json`);
+    try {
+      const payload = JSON.stringify({ name: state.projectName, project: state.project }, null, 2);
+      download(new Blob([payload], { type: 'application/json' }), `${fileName()}.json`);
+      notify('حُفظت نسخة المشروع JSON.');
+    } catch (e) {
+      notify('تعذّر حفظ نسخة المشروع: ' + (e.message || e));
+    }
   };
   $('importJson').onchange = async () => {
     try {

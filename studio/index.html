@@ -216,6 +216,7 @@
     <div class="overlay-card">
       <h2>جارٍ تصدير الفيديو</h2>
       <p class="hint" id="exportMsg">تجهيز…</p>
+      <p class="hint" id="exportPct">0٪</p>
       <div class="bar"><i id="exportBar"></i></div>
     </div>
   </div>
@@ -243,6 +244,12 @@
       <div class="chip-row" id="aiDurations" aria-label="مدة الفيديو"></div>
       <button type="button" class="primary full" id="aiPrepare">جهّز المشاهد</button>
       <p class="hint" id="aiSheetStatus" role="status"></p>
+      <div id="aiPreview" hidden></div>
+      <div class="btn-row" id="aiApplyRow" hidden>
+        <button type="button" class="primary" id="aiReplace">استبدال المشاهد</button>
+        <button type="button" class="subtle" id="aiAppend">إضافة إلى المشاهد</button>
+        <button type="button" class="subtle" id="aiCancelApply">إلغاء</button>
+      </div>
     </div>
   </div>
 
