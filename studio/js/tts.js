@@ -273,7 +273,7 @@ export async function ensureProjectVoice(project, onProgress) {
 export const AZURE_TTS_URL = 'https://dspibedzuxtddpbzvxeu.supabase.co/functions/v1/durra-tts';
 export const VOICE_OPTIONS = [
   ['ar-SA-HamedNeural', 'حامد — صوت رجالي سعودي'],
-  ['ar-SA-ZariyahNeural', 'زارية — صوت نسائي سعودي'],
+  ['ar-SA-ZariyahNeural', 'سارة — صوت نسائي سعودي'],
   ['piper', 'الصوت الاحتياطي (بدون إنترنت)'],
 ];
 export const DEFAULT_VOICE = 'ar-SA-HamedNeural';
