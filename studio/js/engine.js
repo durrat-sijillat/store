@@ -11,27 +11,27 @@ export const SIZES = {
 export const GRADES = {
   gold: {
     name: 'ذهبي دافئ',
-    bg0: '#1a1208', bg1: '#0C1E3C', bg2: '#10294E',
-    cream: '#FBF8F1', gold: '#C9A24A', gold2: '#B98A2F',
-    ink: '#FBF8F1', mute: '#e6d7b0', overlay: 'rgba(185,138,47,0.10)', vignette: 0.5,
+    bg0: '#030712', bg1: '#071428', bg2: '#0B2244',
+    cream: '#FFF8EA', gold: '#F0C75E', gold2: '#D4A017',
+    ink: '#FFF8EA', mute: '#F3E2B0', overlay: 'rgba(0,0,0,0)', vignette: 0.26,
   },
   navy: {
     name: 'كحلي فاخر',
-    bg0: '#071226', bg1: '#0C1E3C', bg2: '#10294E',
-    cream: '#FBF8F1', gold: '#C9A24A', gold2: '#B98A2F',
-    ink: '#FBF8F1', mute: '#d5deea', overlay: 'rgba(12,30,60,0.14)', vignette: 0.56,
+    bg0: '#02060F', bg1: '#071428', bg2: '#0C2348',
+    cream: '#FFF8EA', gold: '#F0C75E', gold2: '#D4A017',
+    ink: '#FFF8EA', mute: '#E4ECF6', overlay: 'rgba(0,0,0,0)', vignette: 0.28,
   },
   teal: {
     name: 'سينمائي تيل-أورانج',
-    bg0: '#062026', bg1: '#0b2c34', bg2: '#1a140c',
-    cream: '#FBF8F1', gold: '#E0A15A', gold2: '#C47A3A',
-    ink: '#FBF8F1', mute: '#d7efeC', overlay: 'rgba(20,90,90,0.12)', vignette: 0.52,
+    bg0: '#031418', bg1: '#07262C', bg2: '#1A120C',
+    cream: '#FFF8EA', gold: '#F0B45A', gold2: '#D4893A',
+    ink: '#FFF8EA', mute: '#E7F4F2', overlay: 'rgba(0,0,0,0)', vignette: 0.26,
   },
   pearl: {
     name: 'أبيض لؤلؤي',
-    bg0: '#FBF8F1', bg1: '#f3ead6', bg2: '#e7dcc4',
-    cream: '#0C1E3C', gold: '#B98A2F', gold2: '#8d6a22',
-    ink: '#0C1E3C', mute: '#3d4a63', overlay: 'rgba(255,255,255,0.06)', vignette: 0.22,
+    bg0: '#FFFDF8', bg1: '#F7EEDC', bg2: '#EFE2C8',
+    cream: '#0A1730', gold: '#C4922A', gold2: '#8F6818',
+    ink: '#0A1730', mute: '#2C3A55', overlay: 'rgba(255,255,255,0.02)', vignette: 0.12,
   },
 };
 
@@ -187,9 +187,9 @@ function particles(ctx, w, h, t, gold, depth, ox = 0, oy = 0) {
 function lightLeak(ctx, w, h, t, strength) {
   ctx.save();
   ctx.globalCompositeOperation = 'screen';
-  const x = w * (0.2 + 0.6 * ((Math.sin(t * 0.35) + 1) / 2));
-  const g = ctx.createRadialGradient(x, h * 0.18, 10, x, h * 0.22, w * 0.55);
-  g.addColorStop(0, `rgba(255, 214, 130, ${0.26 * strength})`);
+  const x = w * (0.12 + 0.18 * ((Math.sin(t * 0.35) + 1) / 2));
+  const g = ctx.createRadialGradient(x, h * 0.08, 8, x, h * 0.1, w * 0.38);
+  g.addColorStop(0, `rgba(255, 214, 130, ${0.08 * strength})`);
   g.addColorStop(1, 'rgba(255,140,60,0)');
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, w, h);
@@ -215,11 +215,11 @@ function grain(ctx, w, h, frame) {
   for (let i = 0; i < img.data.length; i += 4) {
     const n = hash(frame * 13 + i) * 255;
     img.data[i] = img.data[i + 1] = img.data[i + 2] = n;
-    img.data[i + 3] = 26;
+    img.data[i + 3] = 10;
   }
   g.putImageData(img, 0, 0);
   ctx.save();
-  ctx.globalAlpha = 0.16;
+  ctx.globalAlpha = 0.045;
   ctx.drawImage(grainCanvas, 0, 0, w, h);
   ctx.restore();
 }
@@ -255,12 +255,14 @@ function drawGoldText(ctx, text, x, y, size, shimmer) {
   const phase = Number.isFinite(shimmer) ? shimmer : 0;
   const grad = ctx.createLinearGradient(x - size * 2, y, x + size * 2, y);
   const shift = clamp((Math.sin(phase) + 1) / 2, 0.08, 0.92);
-  grad.addColorStop(0, '#8d6a22');
-  grad.addColorStop(shift, '#F8E7B0');
-  grad.addColorStop(1, '#C9A24A');
+  grad.addColorStop(0, '#B8860B');
+  grad.addColorStop(Math.max(0.02, shift - 0.12), '#F6D56A');
+  grad.addColorStop(shift, '#FFF4C4');
+  grad.addColorStop(Math.min(0.98, shift + 0.14), '#E8B93A');
+  grad.addColorStop(1, '#C8961E');
   ctx.fillStyle = grad;
-  ctx.shadowColor = 'rgba(201,162,74,0.5)';
-  ctx.shadowBlur = 22;
+  ctx.shadowColor = 'rgba(232,185,58,0.35)';
+  ctx.shadowBlur = 8;
   ctx.fillText(text, x, y);
   ctx.restore();
 }
@@ -331,6 +333,7 @@ function drawWordReveal(ctx, text, x, y, width, size, progress, shimmer) {
 }
 
 function drawCaption(ctx, text, w, h, grade, alpha) {
+  if (!text || alpha <= 0.01) return;
   const size = Math.round(h * 0.046);
   ctx.save();
   ctx.globalAlpha = alpha;
@@ -435,9 +438,9 @@ function glassCard(ctx, x, y, w, h) {
   ctx.save();
   ctx.shadowColor = 'rgba(0,0,0,0.35)';
   ctx.shadowBlur = 30;
-  roundRect(ctx, x, y, w, h, 32, 'rgba(8, 18, 36, 0.86)');
+  roundRect(ctx, x, y, w, h, 32, 'rgba(4, 12, 28, 0.94)');
   ctx.shadowBlur = 0;
-  ctx.strokeStyle = 'rgba(201,162,74,0.7)';
+  ctx.strokeStyle = 'rgba(240,199,94,0.88)';
   ctx.lineWidth = 2;
   ctx.beginPath();
   ctx.roundRect(x, y, w, h, 32);
@@ -445,12 +448,21 @@ function glassCard(ctx, x, y, w, h) {
   ctx.restore();
 }
 
+function easedSine(t) {
+  const s = Math.sin(t);
+  return Math.sign(s) * ease(Math.abs(s));
+}
+
 function withCardTilt(ctx, cx, cy, elapsed, tilt, draw) {
-  const yaw = Math.sin(elapsed * 0.62) * tilt;
-  const pitch = Math.cos(elapsed * 0.47) * tilt * 0.45;
+  const wave = easedSine(elapsed * 0.72);
+  const yaw = wave * tilt;
+  const pitch = easedSine(elapsed * 0.72 + 0.9) * tilt * 0.38;
+  const floatY = easedSine(elapsed * 0.64) * 7.5;
   ctx.save();
-  ctx.translate(cx, cy);
-  ctx.transform(1, pitch, yaw, 1 - Math.abs(yaw) * 0.12, 0, 0);
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = 'high';
+  ctx.translate(cx, cy + floatY);
+  ctx.transform(1, pitch, yaw, 1 - Math.abs(yaw) * 0.1, 0, 0);
   ctx.translate(-cx, -cy);
   draw();
   ctx.restore();
@@ -526,7 +538,7 @@ function drawEndCard(ctx, w, h, grade, t, project) {
   ctx.restore();
 }
 
-function drawSceneContent(ctx, project, scene, elapsed, grade, w, h) {
+function drawSceneContent(ctx, project, scene, elapsed, grade, w, h, { captions = true } = {}) {
   const p = scene.duration ? elapsed / scene.duration : 0;
   const cam = cameraTransform(scene.camera || 'push-in', p, w, h);
   const vertical = h >= w;
@@ -626,7 +638,7 @@ function drawSceneContent(ctx, project, scene, elapsed, grade, w, h) {
   ctx.restore();
 
   particles(ctx, w, h, elapsed + 2, grade.gold, 'near', cam.x * 1.28, cam.y * 1.22);
-  lightLeak(ctx, w, h, elapsed, 1);
+  lightLeak(ctx, w, h, elapsed, 0.7);
 
   if (layout !== 'endcard' && scene.visual !== 'endcard') {
     const titleSize = Math.round((vertical ? h : w) * (vertical ? 0.088 : 0.07));
@@ -635,11 +647,17 @@ function drawSceneContent(ctx, project, scene, elapsed, grade, w, h) {
     ctx.translate(cam.x * 0.08, cam.y * 0.06);
     drawWordReveal(ctx, scene.title, w / 2, vertical ? h * 0.18 : h * 0.16, w * 0.86, titleSize, reveal, elapsed * 3.1);
     ctx.restore();
-    drawCaption(ctx, scene.text, w, h, grade, clamp((elapsed - 0.25) / 0.45, 0, 1));
+    if (captions) {
+      const fadeIn = clamp((elapsed - 0.25) / 0.45, 0, 1);
+      const fadeOut = clamp((scene.duration - elapsed) / 0.28, 0, 1);
+      drawCaption(ctx, scene.text, w, h, grade, fadeIn * fadeOut);
+    }
   }
 
-  ctx.fillStyle = grade.overlay;
-  ctx.fillRect(0, 0, w, h);
+  if (grade.overlay && grade.overlay !== 'rgba(0,0,0,0)') {
+    ctx.fillStyle = grade.overlay;
+    ctx.fillRect(0, 0, w, h);
+  }
 }
 
 function applyTransition(ctx, prevCanvas, kind, t, w, h) {
@@ -694,6 +712,8 @@ export function drawFrame(canvas, project, time) {
     canvas.height = h;
   }
   const ctx = canvas.getContext('2d');
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = 'high';
   const grade = GRADES[project.grade] || GRADES.gold;
   const { i, scene, elapsed } = sceneAt(project, time);
   const transDur = 0.55;
@@ -708,7 +728,7 @@ export function drawFrame(canvas, project, time) {
     prevScratch.width = w;
     prevScratch.height = h;
     const prev = project.scenes[i - 1];
-    drawSceneContent(prevScratch.getContext('2d'), project, prev, prev.duration, grade, w, h);
+    drawSceneContent(prevScratch.getContext('2d'), project, prev, prev.duration, grade, w, h, { captions: false });
     applyTransition(ctx, prevScratch, scene.transition || 'dissolve', elapsed / transDur, w, h);
   }
 

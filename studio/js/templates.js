@@ -33,11 +33,11 @@ export const TEMPLATES = [
     blurb: 'دُرّة السجلات — فخامة التوثيق الرقمي',
     project: {
       title: 'دُرّة السجلات', idea: 'ترويج متجر دُرّة السجلات.', kind: 'promo', dialect: 'formal',
-      ratio: 'vertical', grade: 'gold', mood: 'luxury', letterbox: true,
+      ratio: 'vertical', grade: 'gold', mood: 'promo', letterbox: true,
       scenes: [
-        scene({ title: 'فخامة التوثيق', text: 'دُرّة السجلات', voiceText: 'دُرَّةُ السِّجِلَّاتِ فَخَامَةُ التَّوْثِيقِ', duration: 5, layout: 'hero', motif: 'star', camera: 'push-in' }),
-        scene({ title: 'سجلات جاهزة', text: 'سجلات مدرسية جاهزة', voiceText: 'سِجِلَّاتٌ مَدْرَسِيَّةٌ جَاهِزَةٌ', duration: 5, layout: 'product', image: P.health, motif: 'documents', camera: 'pan', transition: 'leak' }),
-        scene({ title: 'منصات ذكية', text: 'منصات تختصر وقتك', voiceText: 'مَنَصَّاتٌ ذَكِيَّةٌ تَخْتَصِرُ وَقْتَكَ', duration: 5, layout: 'phone', image: P.phone, motif: 'chart', camera: 'orbit', transition: 'shimmer' }),
+        scene({ title: 'فخامة التوثيق', text: 'دُرّة السجلات', voiceText: 'دُرَّةُ السِّجِلَّاتِ فَخَامَةُ التَّوْثِيقْ', duration: 5, layout: 'hero', motif: 'star', camera: 'push-in' }),
+        scene({ title: 'سجلات مدرسية جاهزة', text: 'سجلات مدرسية جاهزة', voiceText: 'سِجِلَّاتٌ مَدْرَسِيَّةٌ جَاهِزَةْ', duration: 5, layout: 'product', image: P.health, motif: 'documents', camera: 'pan', transition: 'leak' }),
+        scene({ title: 'منصات ذكية', text: 'منصات تختصر وقتك', voiceText: 'مَنَصَّاتٌ ذَكِيَّةٌ تَخْتَصِرُ وَقْتَكْ', duration: 5, layout: 'phone', image: P.phone, motif: 'chart', camera: 'orbit', transition: 'shimmer' }),
         scene({ title: 'ابدأ الآن', text: 'durrat-sijillat.com', voiceText: 'زُورُوا دُرَّةَ السِّجِلَّاتِ', duration: 5, visual: 'endcard', layout: 'endcard', camera: 'pull-out', transition: 'dissolve' }),
       ],
     },
@@ -48,12 +48,12 @@ export const TEMPLATES = [
     blurb: 'منتج حقيقي من المتجر',
     project: {
       title: 'إعلان منتج دُرّة', idea: 'إعلان قصير لمنتج رقمي.', kind: 'promo', dialect: 'saudi',
-      ratio: 'vertical', grade: 'navy', mood: 'inspire', letterbox: true,
+      ratio: 'vertical', grade: 'navy', mood: 'promo', letterbox: true,
       scenes: [
-        scene({ title: 'وقت أقل', text: 'خلّ الإنجاز أهدأ', voiceText: 'أَنْجِزْ بِهُدُوءٍ وَوُضُوحٍ', duration: 4, layout: 'hero', motif: 'clock', camera: 'push-in' }),
-        scene({ title: 'ملف جاهز', text: 'افتح وعدّل مباشرة', voiceText: 'مَلَفٌّ جَاهِزٌ لِلتَّعْدِيلِ', duration: 5, layout: 'product', image: P.activity, camera: 'pan', transition: 'slide' }),
-        scene({ title: 'نتيجة أوضح', text: 'تنظيم يليق بعملك', voiceText: 'تَنْظِيمٌ يَلِيقُ بِعَمَلِكَ', duration: 5, layout: 'hero', motif: 'check', image: P.student, camera: 'orbit', transition: 'zoomblur' }),
-        scene({ title: 'دُرّة السجلات', text: 'durrat-sijillat.com', voiceText: 'دُرَّةُ السِّجِلَّاتِ الآنَ', duration: 4, visual: 'endcard', layout: 'endcard', camera: 'pull-out' }),
+        scene({ title: 'وقت أقل', text: 'خلّ الإنجاز أهدأ', voiceText: 'أَنْجِزْ بِهُدُوءٍ وَوُضُوحْ', duration: 4, layout: 'hero', motif: 'clock', camera: 'push-in' }),
+        scene({ title: 'ملف جاهز', text: 'افتح وعدّل مباشرة', voiceText: 'مَلَفٌّ جَاهِزٌ لِلتَّعْدِيلْ', duration: 5, layout: 'product', image: P.activity, camera: 'pan', transition: 'slide' }),
+        scene({ title: 'نتيجة أوضح', text: 'تنظيم يليق بعملك', voiceText: 'تَنْظِيمٌ يَلِيقُ بِعَمَلِكْ', duration: 5, layout: 'hero', motif: 'check', image: P.student, camera: 'orbit', transition: 'zoomblur' }),
+        scene({ title: 'دُرّة السجلات', text: 'durrat-sijillat.com', voiceText: 'دُرَّةُ السِّجِلَّاتِ الآنْ', duration: 4, visual: 'endcard', layout: 'endcard', camera: 'pull-out' }),
       ],
     },
   },
@@ -107,11 +107,11 @@ export const TEMPLATES = [
     blurb: 'بطاقة عرض بلا أسعار مختلقة',
     project: {
       title: 'عرض دُرّة', idea: 'بطاقة عرض أنيقة.', kind: 'promo', dialect: 'saudi',
-      ratio: 'vertical', grade: 'gold', mood: 'luxury', letterbox: true,
+      ratio: 'vertical', grade: 'gold', mood: 'promo', letterbox: true,
       scenes: [
-        scene({ title: 'لفترة محدودة', text: 'عرض يستحق النظر', voiceText: 'عَرْضٌ يَسْتَحِقُّ النَّظَرَ', duration: 4, layout: 'hero', motif: 'gift', camera: 'push-in' }),
-        scene({ title: 'اختر ما يناسبك', text: 'ملفات ومنصات جاهزة', voiceText: 'مَلَفَّاتٌ وَمَنَصَّاتٌ جَاهِزَةٌ', duration: 5, layout: 'product', image: P.health, camera: 'pan', transition: 'leak' }),
-        scene({ title: 'اطلب الآن', text: 'durrat-sijillat.com', voiceText: 'اطْلُبِ الآنَ مِنْ دُرَّةَ', duration: 5, visual: 'endcard', layout: 'endcard', camera: 'pull-out' }),
+        scene({ title: 'لفترة محدودة', text: 'عرض يستحق النظر', voiceText: 'عَرْضٌ يَسْتَحِقُّ النَّظَرْ', duration: 4, layout: 'hero', motif: 'gift', camera: 'push-in' }),
+        scene({ title: 'اختر ما يناسبك', text: 'ملفات ومنصات جاهزة', voiceText: 'مَلَفَّاتٌ وَمَنَصَّاتٌ جَاهِزَةْ', duration: 5, layout: 'product', image: P.health, camera: 'pan', transition: 'leak' }),
+        scene({ title: 'اطلب الآن', text: 'durrat-sijillat.com', voiceText: 'اُطْلُبِ الآنَ مِنْ دُرَّةِ السِّجِلَّاتِ', duration: 5, visual: 'endcard', layout: 'endcard', camera: 'pull-out' }),
       ],
     },
   },
@@ -125,7 +125,7 @@ export const TEMPLATES = [
       scenes: [
         scene({ title: 'من الميدان', text: '«وفّرت عليّ ساعات»', voiceText: 'وَفَّرَتْ عَلَيَّ سَاعَاتٍ', duration: 5, layout: 'hero', motif: 'quote', camera: 'push-in' }),
         scene({ title: 'الأثر', text: 'تنظيم أوضح للفصل', voiceText: 'تَنْظِيمٌ أَوْضَحُ لِلْفَصْلِ', duration: 5, layout: 'product', image: P.student, motif: 'chart', camera: 'orbit', transition: 'shimmer' }),
-        scene({ title: 'دُرّة السجلات', text: 'فخامة التوثيق', voiceText: 'دُرَّةُ السِّجِلَّاتِ فَخَامَةُ التَّوْثِيقِ', duration: 4, visual: 'endcard', layout: 'endcard' }),
+        scene({ title: 'دُرّة السجلات', text: 'فخامة التوثيق', voiceText: 'دُرَّةُ السِّجِلَّاتِ فَخَامَةُ التَّوْثِيقْ', duration: 4, visual: 'endcard', layout: 'endcard' }),
       ],
     },
   },

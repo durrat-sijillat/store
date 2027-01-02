@@ -52,13 +52,14 @@ function sanitize(raw) {
   p.idea = String(p.idea || '').slice(0, 4000);
   p.ratio = SIZES[p.ratio] ? p.ratio : 'vertical';
   p.grade = GRADES[p.grade] ? p.grade : 'gold';
-  p.mood = ['luxury', 'calm', 'energy', 'inspire'].includes(p.mood) ? p.mood : 'luxury';
+  p.mood = ['promo', 'luxury', 'calm', 'energy', 'inspire'].includes(p.mood) ? p.mood : (p.kind === 'promo' ? 'promo' : 'luxury');
   p.dialect = ['formal', 'saudi', 'egypt'].includes(p.dialect) ? p.dialect : 'formal';
   p.kind = ['promo', 'explainer', 'story'].includes(p.kind) ? p.kind : 'promo';
   p.letterbox = Boolean(p.letterbox);
   p.musicSource = ['procedural', 'upload', 'none'].includes(p.musicSource) ? p.musicSource : 'procedural';
   p.musicVolume = clamp(Number(p.musicVolume ?? 0.32), 0, 1);
   p.voiceVolume = clamp(Number(p.voiceVolume ?? 1), 0, 1.5);
+  p.voiceSpeed = clamp(Number(p.voiceSpeed ?? TTS_VOICE.defaultSpeed), 0.7, 1.2);
   p.musicUpload = typeof p.musicUpload === 'string' && p.musicUpload.startsWith('data:audio/') ? p.musicUpload : null;
   p.logo = typeof p.logo === 'string' && p.logo.startsWith('data:image/') ? p.logo : null;
   const scenes = Array.isArray(p.scenes) ? p.scenes.slice(0, 40) : [];
@@ -270,7 +271,7 @@ function renderEditor() {
   speakBtn.onclick = async () => {
     try {
       notify('جارٍ توليد الصوت العربي…');
-      const { blob } = await synthesizeArabic(s.voiceText || s.text);
+      const { blob } = await synthesizeArabic(s.voiceText || s.text, { speed: state.project.voiceSpeed });
       const url = URL.createObjectURL(blob);
       const audio = new Audio(url);
       audio.onended = () => URL.revokeObjectURL(url);
@@ -290,7 +291,7 @@ function renderEditor() {
   ttsBtn.onclick = async () => {
     try {
       notify('جارٍ توليد تعليق هذا المشهد…');
-      const { blob } = await synthesizeArabic(s.voiceText || s.text);
+      const { blob } = await synthesizeArabic(s.voiceText || s.text, { speed: state.project.voiceSpeed });
       s.voiceAudio = await blobToDataUrl(blob);
       s.voiceMime = 'audio/wav';
       scheduleSave();
@@ -428,6 +429,7 @@ function syncSettings() {
   $('letterbox').checked = Boolean(state.project.letterbox);
   $('musicSource').value = state.project.musicSource || 'procedural';
   $('musicVolume').value = String(state.project.musicVolume ?? 0.32);
+  if ($('voiceSpeed')) $('voiceSpeed').value = String(state.project.voiceSpeed ?? TTS_VOICE.defaultSpeed);
   $('projectName').value = state.projectName;
   const [w, h] = SIZES[state.project.ratio];
   canvas.width = w;
@@ -587,6 +589,10 @@ function bind() {
     state.project.musicVolume = Number($('musicVolume').value);
     scheduleSave();
   };
+  $('voiceSpeed').oninput = () => {
+    state.project.voiceSpeed = clamp(Number($('voiceSpeed').value), 0.7, 1.2);
+    scheduleSave();
+  };
   $('projectName').oninput = () => {
     state.projectName = $('projectName').value.slice(0, 80);
     scheduleSave();
@@ -651,7 +657,7 @@ function bind() {
     state.projectName = 'مشروع جديد';
     state.project = sanitize({
       title: 'مشروع جديد', idea: '', kind: 'promo', dialect: 'formal', ratio: 'vertical',
-      grade: 'gold', mood: 'luxury', letterbox: true, musicSource: 'procedural',
+      grade: 'gold', mood: 'promo', letterbox: true, musicSource: 'procedural',
       scenes: [{ title: 'فكرتك هنا', text: 'اكتب سطرًا قصيرًا', voiceText: 'اكتب سطرًا قصيرًا', duration: 5, camera: 'push-in', transition: 'dissolve', textAnim: 'words', visual: 'cinematic', layout: 'hero', motif: 'documents' }],
     });
     state.current = 0;
@@ -698,7 +704,7 @@ async function boot() {
       const rec = await loadProject(active);
       if (rec?.data) {
         const titles = (rec.data.scenes || []).map((s) => s.title).join('|');
-        const oldDefault = titles === 'فخامة التوثيق|سجلات جاهزة|منصات ذكية|ابدأ الآن' && !(rec.data.scenes || []).some((s) => s.layout);
+        const oldDefault = titles === 'فخامة التوثيق|سجلات جاهزة|منصات ذكية|ابدأ الآن';
         state.projectId = rec.id;
         state.projectName = rec.name || rec.data.title;
         state.project = sanitize(oldDefault ? defaultProject() : rec.data);

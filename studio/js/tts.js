@@ -9,6 +9,7 @@ export const TTS_VOICE = {
   attribution: 'Piper ar_JO-clartts (medium), clartts dataset, CC BY 4.0',
   sampleRate: 22050,
   lengthScale: 1.22,
+  defaultSpeed: 0.9,
 };
 
 const PIPER_WASM_VERSION = 'piper-wasm (diffusionstudio build, espeak-ng phonemizer)';
@@ -183,7 +184,13 @@ function toInt64(values) {
   return values;
 }
 
-export async function synthesizeArabic(text, { lengthScale = TTS_VOICE.lengthScale, onProgress } = {}) {
+export function lengthScaleForSpeed(speed = TTS_VOICE.defaultSpeed) {
+  const rate = Math.min(1.2, Math.max(0.7, Number(speed) || TTS_VOICE.defaultSpeed));
+  return TTS_VOICE.lengthScale / rate * TTS_VOICE.defaultSpeed;
+}
+
+export async function synthesizeArabic(text, { lengthScale = TTS_VOICE.lengthScale, speed, onProgress } = {}) {
+  if (speed != null) lengthScale = lengthScaleForSpeed(speed);
   const clean = String(text || '').trim();
   if (!clean) throw new Error('لا يوجد نص للتعليق.');
   const key = `${clean}|${lengthScale}`;
@@ -231,7 +238,10 @@ export async function ensureProjectVoice(project, onProgress) {
       `توليد تعليق المشهد ${i + 1}`
     );
     try {
-      scene.voiceAudio = await synthesizeToDataUrl(scene.voiceText, { onProgress });
+      scene.voiceAudio = await synthesizeToDataUrl(scene.voiceText, {
+        onProgress,
+        speed: clone.voiceSpeed ?? TTS_VOICE.defaultSpeed,
+      });
       scene.voiceMime = 'audio/wav';
       scene.voiceSource = 'tts';
       synthesized += 1;

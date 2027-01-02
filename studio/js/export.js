@@ -7,6 +7,12 @@ import { mixProjectAudio, audioBufferToWav, rmsLevel } from './audio.js';
 import { ensureProjectVoice } from './tts.js';
 
 const FPS = 30;
+const VIDEO_COLOR = {
+  primaries: 'bt709',
+  transfer: 'iec61966-2-1',
+  matrix: 'bt709',
+  fullRange: true,
+};
 
 function even(n) {
   return n % 2 === 0 ? n : n - 1;
@@ -64,6 +70,7 @@ async function encodeVideoWebCodecs(canvas, project, codec, onProgress) {
     bitrate: 6_000_000,
     framerate: FPS,
     avc: { format: 'avc' },
+    colorSpace: VIDEO_COLOR,
   });
 
   const duration = totalDuration(project);
@@ -76,6 +83,7 @@ async function encodeVideoWebCodecs(canvas, project, codec, onProgress) {
     const frame = new VideoFrame(canvas, {
       timestamp: Math.round((i * 1_000_000) / FPS),
       duration: Math.round(1_000_000 / FPS),
+      colorSpace: { primaries: 'bt709', transfer: 'iec61966-2-1', matrix: 'rgb', fullRange: true },
     });
     encoder.encode(frame, { keyFrame: i % FPS === 0 });
     frame.close();
@@ -111,6 +119,7 @@ async function encodeAvAacWebCodecs(canvas, project, codec, audioBuffer, onProgr
     bitrate: 6_000_000,
     framerate: FPS,
     avc: { format: 'avc' },
+    colorSpace: VIDEO_COLOR,
   });
   const audio = new AudioEncoder({
     output: (chunk, meta) => muxer.addAudioChunk(chunk, meta),
@@ -133,6 +142,7 @@ async function encodeAvAacWebCodecs(canvas, project, codec, audioBuffer, onProgr
     const frame = new VideoFrame(canvas, {
       timestamp: Math.round((i * 1_000_000) / FPS),
       duration: Math.round(1_000_000 / FPS),
+      colorSpace: { primaries: 'bt709', transfer: 'iec61966-2-1', matrix: 'rgb', fullRange: true },
     });
     video.encode(frame, { keyFrame: i % FPS === 0 });
     frame.close();
@@ -197,6 +207,10 @@ async function muxWithFfmpeg(videoBlob, wavBlob, onProgress) {
     '-c:v', 'copy',
     '-c:a', 'aac',
     '-b:a', '160k',
+    '-colorspace', 'bt709',
+    '-color_primaries', 'bt709',
+    '-color_trc', 'iec61966-2-1',
+    '-color_range', 'pc',
     '-shortest',
     '-movflags', '+faststart',
     'out.mp4',
@@ -229,6 +243,10 @@ async function encodeFullFfmpeg(canvas, project, wavBlob, onProgress) {
     '-i', 'audio.wav',
     '-c:v', 'libx264',
     '-pix_fmt', 'yuv420p',
+    '-colorspace', 'bt709',
+    '-color_primaries', 'bt709',
+    '-color_trc', 'iec61966-2-1',
+    '-color_range', 'pc',
     '-r', String(FPS),
     '-c:a', 'aac',
     '-b:a', '160k',
