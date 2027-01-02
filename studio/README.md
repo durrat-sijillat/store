@@ -7,7 +7,7 @@
 - التصدير الأساسي: WebCodecs إطارًا بإطار بمعدل ٣٠، ثم MP4 ‏(H.264 + AAC).
 - إن غاب مشفّر AAC يُدمج الصوت عبر `@ffmpeg/core@0.12.10` (رخصة GPL-2.0).
 - آخر ملاذ: MediaRecorder مع تنبيه واضح.
-- التعليق الصوتي الافتراضي: Microsoft Azure AI Speech، حامد `ar-SA-HamedNeural` أو زارية `ar-SA-ZariyahNeural`، عبر وسيط الأداة. السرعة ٠٫٩ تُرسل كنسبة `-8%`.
+- التعليق الصوتي الافتراضي: Microsoft Azure AI Speech، حامد `ar-SA-HamedNeural` أو سارة `ar-SA-ZariyahNeural`، عبر وسيط الأداة. السرعة ٠٫٩ تُرسل كنسبة `-8%`.
 - الصوت الاحتياطي عند انقطاع الاتصال: Piper `ar_JO-clartts-medium` (CC BY 4.0) عبر `onnxruntime-web@1.20.1` و`piper-wasm`. التسجيل والرفع يبقيان لهما الأولوية.
 
 النسبة المطلوبة للصوت الاحتياطي: Piper Arabic voice ar_JO-clartts (medium), clartts dataset ([clartts.com](https://www.clartts.com/)), CC BY 4.0.
