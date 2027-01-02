@@ -1,4 +1,4 @@
-# دُرّة ستوديو
+# استوديو دُرّة
 
 أداة ثابتة عامة على [https://go.durrat-sijillat.com/studio/](https://go.durrat-sijillat.com/studio/).
 
