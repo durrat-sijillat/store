@@ -53,6 +53,8 @@
       <select id="projectList" aria-label="المشاريع المحفوظة"></select>
       <button type="button" class="subtle" id="newProject">مشروع جديد</button>
       <button type="button" class="subtle" id="themeToggle" aria-label="تبديل المظهر">☀️ نهاري</button>
+      <button type="button" class="subtle ai-launch" id="aiCommand" aria-label="اكتب طلبك">✨</button>
+      <button type="button" class="subtle" id="aiUndo" hidden>تراجع</button>
       <button type="button" class="primary" id="export">تصدير MP4</button>
     </div>
   </header>
@@ -224,6 +226,33 @@
       <div class="btn-row">
         <button type="button" class="primary" id="confirmYes">نعم</button>
         <button type="button" class="subtle" id="confirmNo">إلغاء</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="sheet" id="aiSheet" hidden>
+    <div class="sheet-card" role="dialog" aria-modal="true" aria-labelledby="aiSheetTitle">
+      <div class="sheet-head">
+        <h2 id="aiSheetTitle">اكتب طلبك</h2>
+        <button type="button" class="subtle" id="aiSheetClose" aria-label="إغلاق">إغلاق</button>
+      </div>
+      <label for="aiPrompt">الطلب</label>
+      <textarea id="aiPrompt" rows="4" maxlength="500" placeholder="مثال: فيديو ٣٠ ثانية عن ملزمة التربوي العام بصوت سارة"></textarea>
+      <div class="chip-row" id="aiExamples" aria-label="أمثلة جاهزة"></div>
+      <p class="hint">مدة اختيارية</p>
+      <div class="chip-row" id="aiDurations" aria-label="مدة الفيديو"></div>
+      <button type="button" class="primary full" id="aiPrepare">جهّز المشاهد</button>
+      <p class="hint" id="aiSheetStatus" role="status"></p>
+    </div>
+  </div>
+
+  <div class="confirm" id="replaceConfirm" hidden>
+    <div class="confirm-card">
+      <p>استبدال المشاهد الحالية؟</p>
+      <div class="btn-row">
+        <button type="button" class="primary" id="replaceYes">استبدال</button>
+        <button type="button" class="subtle" id="replaceAppend">إضافة إلى المشاهد</button>
+        <button type="button" class="subtle" id="replaceNo">إلغاء</button>
       </div>
     </div>
   </div>

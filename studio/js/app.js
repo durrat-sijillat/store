@@ -8,6 +8,7 @@ import { distributeDurations, durationFitHint, estimateSpeechEnd, speechEndSecon
 import { synthesizeWithFallback, ensureProjectVoice, TTS_VOICE, VOICE_OPTIONS, DEFAULT_VOICE, rateForSpeed } from './tts.js';
 import { drawFrame, loadFonts, loadLogo, loadImage, totalDuration, sceneAt, SIZES, GRADES } from './engine.js';
 import { exportProjectMp4, detectExportCaps } from './export.js';
+import { fetchAiScenes, scenesFromAi, speedFromRate, templateIdForBrand, voiceIdFromAi } from './ai-scenes.js';
 
 const $ = (id) => document.getElementById(id);
 const canvas = $('canvas');
@@ -24,7 +25,17 @@ const state = {
   startAt: 0,
   previewNodes: null,
   recorder: new SceneRecorder(),
+  aiUndo: null,
+  aiBusy: false,
+  aiSeconds: null,
 };
+
+const AI_EXAMPLES = [
+  'فيديو ٣٠ ثانية عن ملزمة التربوي العام بصوت سارة',
+  'إعلان ١٥ ثانية لمتجر دُرّة السجلات',
+  'تنويه مدرسي هادئ لأولياء الأمور',
+  'عد تنازلي للاختبار بصوت حامد',
+];
 
 function notify(msg) {
   $('status').textContent = msg || '';
@@ -683,9 +694,158 @@ function applyTheme(theme, persist) {
   }
 }
 
+function syncUndoButton() {
+  if ($('aiUndo')) $('aiUndo').hidden = !state.aiUndo;
+}
+
+function openAiSheet() {
+  $('aiSheet').hidden = false;
+  $('aiPrompt').focus();
+}
+
+function closeAiSheet() {
+  if (state.aiBusy) return;
+  $('aiSheet').hidden = true;
+}
+
+function renderAiChips() {
+  const examples = $('aiExamples');
+  examples.replaceChildren();
+  AI_EXAMPLES.forEach((text) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.textContent = text;
+    btn.onclick = () => { $('aiPrompt').value = text; };
+    examples.append(btn);
+  });
+  const durations = $('aiDurations');
+  durations.replaceChildren();
+  [['15', '١٥ ثانية'], ['30', '٣٠ ثانية'], ['45', '٤٥ ثانية'], ['60', 'دقيقة']].forEach(([value, label]) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.dataset.seconds = value;
+    btn.textContent = label;
+    btn.onclick = () => {
+      state.aiSeconds = state.aiSeconds === Number(value) ? null : Number(value);
+      durations.querySelectorAll('button').forEach((b) => b.classList.toggle('active', Number(b.dataset.seconds) === state.aiSeconds));
+    };
+    durations.append(btn);
+  });
+}
+
+function chooseReplaceMode() {
+  return new Promise((resolve) => {
+    const dlg = $('replaceConfirm');
+    dlg.hidden = false;
+    const done = (mode) => {
+      dlg.hidden = true;
+      $('replaceYes').onclick = null;
+      $('replaceAppend').onclick = null;
+      $('replaceNo').onclick = null;
+      resolve(mode);
+    };
+    $('replaceYes').onclick = () => done('replace');
+    $('replaceAppend').onclick = () => done('append');
+    $('replaceNo').onclick = () => done('cancel');
+  });
+}
+
+function applyAiScenes(result, mode) {
+  const mapped = scenesFromAi(result);
+  if (!mapped.length) throw new Error('لم تصل مشاهد صالحة.');
+  state.aiUndo = {
+    project: JSON.parse(JSON.stringify(state.project)),
+    projectName: state.projectName,
+  };
+  if (mode === 'append') {
+    const room = 40 - state.project.scenes.length;
+    if (room <= 0) throw new Error('بلغت الحد الأقصى للمشاهد.');
+    state.project.scenes = state.project.scenes.concat(mapped.slice(0, room));
+  } else {
+    const look = cloneTemplate(templateIdForBrand(result.brand));
+    state.project.grade = look.grade;
+    state.project.mood = look.mood;
+    state.project.letterbox = look.letterbox;
+    state.project.kind = look.kind;
+    state.project.dialect = look.dialect;
+    state.project.scenes = mapped;
+    if (result.title) {
+      state.project.title = String(result.title).slice(0, 180);
+      state.projectName = state.project.title;
+    }
+  }
+  state.project.voice = voiceIdFromAi(result.voice);
+  state.project.voiceSpeed = speedFromRate(result.rate);
+  state.project = sanitize(state.project);
+  state.current = 0;
+  state.position = 0;
+  scheduleSave();
+  refresh();
+  syncUndoButton();
+}
+
+async function prepareAiScenes() {
+  if (state.aiBusy || state.exporting) return;
+  const prompt = $('aiPrompt').value.trim();
+  if (!prompt) {
+    $('aiSheetStatus').textContent = 'اكتب طلبك أولًا.';
+    return;
+  }
+  state.aiBusy = true;
+  $('aiPrepare').disabled = true;
+  $('aiPrepare').textContent = 'جارٍ التجهيز…';
+  $('aiSheetStatus').textContent = 'جارٍ تجهيز المشاهد…';
+  try {
+    const payload = { prompt };
+    if (state.aiSeconds) payload.targetSeconds = state.aiSeconds;
+    if (/سارة/.test(prompt)) payload.voice = 'sara';
+    else if (/حامد/.test(prompt)) payload.voice = 'hamed';
+    if (/مدرس|اختبار|ملزمة|طالب|معلم/.test(prompt)) payload.brand = 'school';
+    const mock = new URLSearchParams(location.search).has('aiMock');
+    const result = await fetchAiScenes(payload, { mock });
+    const mode = await chooseReplaceMode();
+    if (mode === 'cancel') {
+      $('aiSheetStatus').textContent = 'أُلغي التطبيق. المشاهد الحالية كما هي.';
+      return;
+    }
+    applyAiScenes(result, mode);
+    $('aiSheet').hidden = true;
+    notify(mode === 'append' ? 'أُضيفت المشاهد ويمكن تعديلها. زر تراجع يعيد المشروع السابق.' : 'جُهّزت المشاهد ويمكن تعديلها. زر تراجع يعيد المشروع السابق.');
+  } catch (err) {
+    const message = err.message || 'تعذّر تجهيز المشاهد.';
+    $('aiSheetStatus').textContent = message;
+    notify(message);
+  } finally {
+    state.aiBusy = false;
+    $('aiPrepare').disabled = false;
+    $('aiPrepare').textContent = 'جهّز المشاهد';
+  }
+}
+
+function undoAiScenes() {
+  if (!state.aiUndo) return;
+  state.project = sanitize(state.aiUndo.project);
+  state.projectName = state.aiUndo.projectName;
+  state.aiUndo = null;
+  state.current = 0;
+  state.position = 0;
+  scheduleSave();
+  refresh();
+  syncUndoButton();
+  notify('أُعيد المشروع السابق.');
+}
+
 function bind() {
   applyTheme(currentTheme(), false);
   $('themeToggle').onclick = () => applyTheme(currentTheme() === 'light' ? 'dark' : 'light', true);
+  renderAiChips();
+  $('aiCommand').onclick = openAiSheet;
+  $('aiSheetClose').onclick = closeAiSheet;
+  $('aiSheet').addEventListener('click', (event) => {
+    if (event.target === $('aiSheet')) closeAiSheet();
+  });
+  $('aiPrepare').onclick = prepareAiScenes;
+  $('aiUndo').onclick = undoAiScenes;
   $('play').onclick = playPreview;
   document.querySelectorAll('[data-duration]').forEach((btn) => {
     btn.onclick = () => applyTotalDuration(Number(btn.dataset.duration));
@@ -873,6 +1033,8 @@ window.DurraStudio = {
   synthesize: (text, opts) => synthesizeWithFallback(text, { voice: state.project.voice, speed: state.project.voiceSpeed, ...opts }),
   ensureVoice: () => ensureProjectVoice(state.project),
   applyDuration: (seconds) => applyTotalDuration(seconds),
+  prepareAi: () => prepareAiScenes(),
+  undoAi: () => undoAiScenes(),
 };
 
 boot();
