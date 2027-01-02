@@ -8,6 +8,7 @@ const MOODS = {
 };
 
 export const MOOD_OPTIONS = [
+  ['promo', 'دعائي خفيف'],
   ['luxury', 'فخم'],
   ['calm', 'هادئ'],
   ['energy', 'حماسي'],
@@ -83,7 +84,156 @@ function addRiser(ctx, dest, time, dur) {
   src.start(time);
 }
 
-export async function renderProceduralMusic(duration, moodKey, sampleRate = 48000) {
+function addMarimba(ctx, dest, freq, time, gain) {
+  const partials = [[1, 1], [3.98, 0.22], [9.1, 0.06]];
+  partials.forEach(([mult, amp], idx) => {
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    const f = ctx.createBiquadFilter();
+    osc.type = idx === 0 ? 'sine' : 'triangle';
+    osc.frequency.value = freq * mult;
+    f.type = 'lowpass';
+    f.frequency.setValueAtTime(4200, time);
+    f.frequency.exponentialRampToValueAtTime(900, time + 0.38);
+    g.gain.setValueAtTime(0.0001, time);
+    g.gain.exponentialRampToValueAtTime(Math.max(0.0002, gain * amp), time + 0.008);
+    g.gain.exponentialRampToValueAtTime(0.0001, time + 0.42);
+    osc.connect(f);
+    f.connect(g);
+    g.connect(dest);
+    osc.start(time);
+    osc.stop(time + 0.46);
+  });
+}
+
+function noiseBuffer(ctx, seconds) {
+  const n = Math.max(1, Math.floor(ctx.sampleRate * seconds));
+  const buffer = ctx.createBuffer(1, n, ctx.sampleRate);
+  const data = buffer.getChannelData(0);
+  for (let i = 0; i < n; i++) data[i] = Math.random() * 2 - 1;
+  return buffer;
+}
+
+function addClap(ctx, dest, time, gain) {
+  [0, 0.012, 0.024].forEach((offset, i) => {
+    const src = ctx.createBufferSource();
+    src.buffer = noiseBuffer(ctx, 0.07);
+    const f = ctx.createBiquadFilter();
+    f.type = 'bandpass';
+    f.frequency.value = 1650 + i * 180;
+    f.Q.value = 0.9;
+    const g = ctx.createGain();
+    const t = time + offset;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(gain * (i === 2 ? 1 : 0.55), t + 0.004);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.07);
+    src.connect(f);
+    f.connect(g);
+    g.connect(dest);
+    src.start(t);
+  });
+}
+
+function addSoftTick(ctx, dest, time, gain) {
+  const src = ctx.createBufferSource();
+  src.buffer = noiseBuffer(ctx, 0.03);
+  const f = ctx.createBiquadFilter();
+  f.type = 'highpass';
+  f.frequency.value = 5200;
+  const g = ctx.createGain();
+  g.gain.setValueAtTime(0.0001, time);
+  g.gain.exponentialRampToValueAtTime(gain, time + 0.002);
+  g.gain.exponentialRampToValueAtTime(0.0001, time + 0.03);
+  src.connect(f);
+  f.connect(g);
+  g.connect(dest);
+  src.start(time);
+}
+
+function addWarmPad(ctx, dest, freq, start, dur, gain) {
+  const osc = ctx.createOscillator();
+  const osc2 = ctx.createOscillator();
+  const g = ctx.createGain();
+  const f = ctx.createBiquadFilter();
+  osc.type = 'sine';
+  osc2.type = 'triangle';
+  osc.frequency.value = freq;
+  osc2.frequency.value = freq * 1.002;
+  f.type = 'lowpass';
+  f.frequency.value = 780;
+  g.gain.setValueAtTime(0.0001, start);
+  g.gain.exponentialRampToValueAtTime(gain, start + 0.7);
+  g.gain.setValueAtTime(gain, start + Math.max(0.8, dur - 0.9));
+  g.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+  osc.connect(f);
+  osc2.connect(f);
+  f.connect(g);
+  g.connect(dest);
+  osc.start(start);
+  osc2.start(start);
+  osc.stop(start + dur + 0.04);
+  osc2.stop(start + dur + 0.04);
+}
+
+async function renderPromoMusic(duration, sampleRate, endCardStart) {
+  const length = Math.max(1, Math.ceil(duration * sampleRate));
+  const ctx = new OfflineAudioContext(2, length, sampleRate);
+  const master = ctx.createGain();
+  master.gain.value = 0.86;
+  master.connect(ctx.destination);
+
+  const bpm = 106;
+  const beat = 60 / bpm;
+  const bar = beat * 4;
+  const loop = bar * 4;
+  const ending = Number.isFinite(endCardStart) ? Math.min(duration - 0.4, endCardStart) : duration - 2.4;
+
+  // Warm pad bed, with a gentle lift after the first phrase.
+  const grooveEnd = Math.min(duration, ending + 0.35);
+  addWarmPad(ctx, master, 130.81, 0, grooveEnd, 0.07);
+  addWarmPad(ctx, master, 196.0, 0.05, grooveEnd, 0.045);
+  addWarmPad(ctx, master, 164.81, 0.1, grooveEnd, 0.035);
+  addWarmPad(ctx, master, 261.63, Math.min(loop, duration * 0.35), Math.max(0.6, grooveEnd - loop), 0.028);
+
+  const phraseA = [72, 76, 79, 81, 79, 76, 74, 72];
+  const phraseB = [76, 79, 81, 84, 83, 81, 79, 76];
+  const bass = [48, 48, 53, 55];
+
+  let step = 0;
+  for (let t = 0.04; t < ending - 0.05; t += beat / 2) {
+    const phrase = Math.floor(t / loop) % 2 === 0 ? phraseA : phraseB;
+    const note = phrase[step % phrase.length];
+    const build = t < bar * 2 ? 0.55 : 1;
+    addMarimba(ctx, master, midiToHz(note), t, 0.055 * build);
+    if (step % 2 === 0) {
+      const b = bass[Math.floor(t / bar) % bass.length];
+      addMarimba(ctx, master, midiToHz(b), t, 0.03 * build);
+    }
+    step += 1;
+  }
+
+  for (let t = bar * 2; t < ending - 0.05; t += beat) {
+    const beatInBar = Math.round((t / beat) % 4);
+    if (beatInBar === 1 || beatInBar === 3) addClap(ctx, master, t, 0.045);
+    else addSoftTick(ctx, master, t, 0.018);
+    addSoftTick(ctx, master, t + beat / 2, 0.012);
+  }
+
+  // Clean end-card cadence: resolve to a soft tonic chord and stop the groove.
+  const cadence = Math.max(0, ending);
+  addMarimba(ctx, master, midiToHz(72), cadence, 0.05);
+  addMarimba(ctx, master, midiToHz(76), cadence + 0.02, 0.04);
+  addMarimba(ctx, master, midiToHz(79), cadence + 0.04, 0.045);
+  addWarmPad(ctx, master, 130.81, cadence, Math.max(0.8, duration - cadence), 0.045);
+  addWarmPad(ctx, master, 196.0, cadence, Math.max(0.8, duration - cadence), 0.028);
+
+  return ctx.startRendering();
+}
+
+export async function renderProceduralMusic(duration, moodKey, sampleRate = 48000, opts = {}) {
+  if (moodKey === 'promo') {
+    return renderPromoMusic(duration, sampleRate, opts.endCardStart);
+  }
   const mood = MOODS[moodKey] || MOODS.luxury;
   const length = Math.max(1, Math.ceil(duration * sampleRate));
   const ctx = new OfflineAudioContext(2, length, sampleRate);
@@ -154,7 +304,10 @@ export async function mixProjectAudio(project, { sampleRate = 48000 } = {}) {
   if (project.musicSource === 'upload' && project.musicUpload) {
     music = await decodeAudioDataUrl(project.musicUpload);
   } else if (project.musicSource !== 'none') {
-    music = await renderProceduralMusic(duration + 0.05, project.mood || 'luxury', sampleRate);
+    const last = project.scenes[project.scenes.length - 1];
+    const endCard = last && (last.layout === 'endcard' || last.visual === 'endcard');
+    const endCardStart = endCard ? duration - Number(last.duration || 0) : duration - 2.2;
+    music = await renderProceduralMusic(duration + 0.05, project.mood || 'luxury', sampleRate, { endCardStart });
   }
 
   const voiceTrack = new AudioBuffer({ length, numberOfChannels: 2, sampleRate });
@@ -197,7 +350,7 @@ export async function mixProjectAudio(project, { sampleRate = 48000 } = {}) {
         if (time > duration - fade) env *= Math.max(0, (duration - time) / fade);
         let duck = 1;
         for (const [a, b] of voiceWindows) {
-          if (time >= a && time <= b + 0.15) duck = 0.28;
+          if (time >= a && time <= b + 0.18) duck = 0.22;
         }
         out[i] += m[i] * musicVol * env * duck + v[i] * voiceVol;
       }
