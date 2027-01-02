@@ -224,7 +224,7 @@ export async function synthesizeToDataUrl(text, opts) {
 
 /** Fill missing scene voice tracks. Recorded or uploaded audio stays preferred. */
 export async function ensureProjectVoice(project, onProgress) {
-  const clone = JSON.parse(JSON.stringify(project));
+  const clone = typeof structuredClone === 'function' ? structuredClone(project) : JSON.parse(JSON.stringify(project));
   const voice = clone.voice || DEFAULT_VOICE;
   const speed = clone.voiceSpeed ?? TTS_VOICE.defaultSpeed;
   const rate = rateForSpeed(speed);
@@ -233,7 +233,10 @@ export async function ensureProjectVoice(project, onProgress) {
     if (!s.voiceAudio) return true;
     return s.voiceSource === 'tts' && (s.voiceId !== voice || s.voiceRate !== rate);
   });
-  if (!pending.length) return { project: clone, synthesized: 0, failed: 0, fallback: 0 };
+  if (!pending.length) {
+    onProgress?.(0.22, 'التعليق الصوتي جاهز');
+    return { project: clone, synthesized: 0, failed: 0, fallback: 0 };
+  }
 
   let synthesized = 0;
   let failed = 0;

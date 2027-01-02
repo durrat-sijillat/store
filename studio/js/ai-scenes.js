@@ -41,6 +41,60 @@ export function templateIdForBrand(brand) {
   return brand === 'school' ? 'school-note' : 'store-promo';
 }
 
+function wordList(text) {
+  return String(text || '').trim().split(/\s+/).filter(Boolean);
+}
+
+function limitWords(text, max) {
+  const words = wordList(text);
+  return words.length <= max ? String(text || '').trim() : words.slice(0, max).join(' ');
+}
+
+function wantsShortOnscreen(prompt) {
+  const p = String(prompt || '');
+  return /(?:3|٣|ثلاث)\s*(?:إلى|الى|-|–)\s*(?:5|٥|خمس)/.test(p) && /كلم/.test(p);
+}
+
+function platformNafis(text, prompt) {
+  if (!/ناف[ِ]?س/.test(String(prompt || '') + String(text || ''))) return text;
+  let s = String(text || '');
+  s = s.replace(/منصة\s+ناف[ِ]?س/g, 'منصة نافِس');
+  s = s.replace(/(^|\s)ناف[ِ]?س(?=\s|$|[،.])/g, '$1منصة نافِس');
+  return s.replace(/منصة\s+منصة\s+نافِس/g, 'منصة نافِس');
+}
+
+export function polishAiResult(payload, prompt = '') {
+  const result = payload && typeof payload === 'object' ? { ...payload } : { scenes: [] };
+  const short = wantsShortOnscreen(prompt);
+  const scenes = Array.isArray(result.scenes) ? result.scenes.map((scene) => {
+    const heading = platformNafis(scene.heading, prompt);
+    const subtext = platformNafis(scene.subtext || '', prompt);
+    return {
+      ...scene,
+      heading: short ? limitWords(heading, 5) : heading,
+      subtext: short ? limitWords(subtext, 5) : subtext,
+    };
+  }) : [];
+  if (/1448/.test(prompt)) {
+    const blob = `${result.title || ''} ${scenes.map((s) => `${s.heading} ${s.subtext || ''}`).join(' ')}`;
+    if (!/1448|١٤٤٨/.test(blob) && scenes[0]) {
+      scenes[0] = { ...scenes[0], subtext: `${scenes[0].subtext || ''} 1448هـ`.trim() };
+    }
+  }
+  const end = {
+    heading: 'دُرّة السجلات',
+    subtext: 'durrat-sijillat.com — تحميل فوري',
+    voiceText: scenes[scenes.length - 1]?.voiceText || 'حَمِّلْ الآنَ فَوْرًا',
+    seconds: Math.max(3, Number(scenes[scenes.length - 1]?.seconds) || 4),
+    icon: 'star',
+  };
+  if (scenes.length) scenes[scenes.length - 1] = { ...scenes[scenes.length - 1], ...end };
+  else scenes.push(end);
+  result.scenes = scenes;
+  if (result.title) result.title = String(result.title);
+  return result;
+}
+
 export function scenesFromAi(payload) {
   const scenes = Array.isArray(payload?.scenes) ? payload.scenes : [];
   return scenes.slice(0, 40).map((scene, i) => {
@@ -102,7 +156,7 @@ export function mockAiScenes(payload) {
 }
 
 export async function fetchAiScenes(payload, { mock = false, timeoutMs = 45000 } = {}) {
-  if (mock) return mockAiScenes(payload);
+  if (mock) return polishAiResult(mockAiScenes(payload), payload?.prompt || '');
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), timeoutMs);
   try {
@@ -121,7 +175,7 @@ export async function fetchAiScenes(payload, { mock = false, timeoutMs = 45000 }
     if (!Array.isArray(body.scenes) || !body.scenes.length) {
       throw new Error('لم تصل مشاهد من الخدمة.');
     }
-    return body;
+    return polishAiResult(body, payload?.prompt || '');
   } catch (err) {
     if (err.name === 'AbortError') throw new Error('انتهت مهلة تجهيز المشاهد.');
     if (err.status) throw err;

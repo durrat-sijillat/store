@@ -8,6 +8,23 @@ export const SIZES = {
   wide: [1920, 1080],
 };
 
+export const FALLBACK_SIZES = {
+  vertical: [720, 1280],
+  square: [720, 720],
+  wide: [1280, 720],
+};
+
+let renderSize = null;
+
+export function setRenderSize(size) {
+  renderSize = Array.isArray(size) && size.length === 2 ? size : null;
+}
+
+export function frameSize(project) {
+  if (renderSize) return renderSize;
+  return SIZES[project?.ratio] || SIZES.vertical;
+}
+
 export const GRADES = {
   gold: {
     name: 'ذهبي دافئ',
@@ -204,23 +221,32 @@ function vignette(ctx, w, h, amount) {
   ctx.fillRect(0, 0, w, h);
 }
 
+const grainCache = [];
+
 function grain(ctx, w, h, frame) {
   if (!grainCanvas) {
     grainCanvas = document.createElement('canvas');
     grainCanvas.width = 160;
     grainCanvas.height = 160;
   }
-  const g = grainCanvas.getContext('2d');
-  const img = g.createImageData(160, 160);
-  for (let i = 0; i < img.data.length; i += 4) {
-    const n = hash(frame * 13 + i) * 255;
-    img.data[i] = img.data[i + 1] = img.data[i + 2] = n;
-    img.data[i + 3] = 10;
+  const slot = Math.abs(frame) % 8;
+  if (!grainCache[slot]) {
+    const tile = document.createElement('canvas');
+    tile.width = 160;
+    tile.height = 160;
+    const g = tile.getContext('2d');
+    const img = g.createImageData(160, 160);
+    for (let i = 0; i < img.data.length; i += 4) {
+      const n = hash(slot * 97 + i) * 255;
+      img.data[i] = img.data[i + 1] = img.data[i + 2] = n;
+      img.data[i + 3] = 10;
+    }
+    g.putImageData(img, 0, 0);
+    grainCache[slot] = tile;
   }
-  g.putImageData(img, 0, 0);
   ctx.save();
   ctx.globalAlpha = 0.045;
-  ctx.drawImage(grainCanvas, 0, 0, w, h);
+  ctx.drawImage(grainCache[slot], 0, 0, w, h);
   ctx.restore();
 }
 
@@ -706,7 +732,7 @@ const scratch = document.createElement('canvas');
 const prevScratch = document.createElement('canvas');
 
 export function drawFrame(canvas, project, time) {
-  const [w, h] = SIZES[project.ratio] || SIZES.vertical;
+  const [w, h] = frameSize(project);
   if (canvas.width !== w || canvas.height !== h) {
     canvas.width = w;
     canvas.height = h;
@@ -718,15 +744,19 @@ export function drawFrame(canvas, project, time) {
   const { i, scene, elapsed } = sceneAt(project, time);
   const transDur = 0.55;
 
-  scratch.width = w;
-  scratch.height = h;
+  if (scratch.width !== w || scratch.height !== h) {
+    scratch.width = w;
+    scratch.height = h;
+  }
   drawSceneContent(scratch.getContext('2d'), project, scene, elapsed, grade, w, h);
   ctx.clearRect(0, 0, w, h);
   ctx.drawImage(scratch, 0, 0);
 
   if (i > 0 && elapsed < transDur) {
-    prevScratch.width = w;
-    prevScratch.height = h;
+    if (prevScratch.width !== w || prevScratch.height !== h) {
+      prevScratch.width = w;
+      prevScratch.height = h;
+    }
     const prev = project.scenes[i - 1];
     drawSceneContent(prevScratch.getContext('2d'), project, prev, prev.duration, grade, w, h, { captions: false });
     applyTransition(ctx, prevScratch, scene.transition || 'dissolve', elapsed / transDur, w, h);

@@ -107,6 +107,13 @@ header {
 .head-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 #saved { color: var(--muted); font-size: 12px; }
 #themeToggle { white-space: nowrap; }
+#themeToggle[aria-pressed="true"] { border-color: var(--gold); color: var(--gold-text); }
+#aiPreview { margin-top: 12px; display: grid; gap: 8px; }
+#aiPreview[hidden] { display: none; }
+#aiPreview article { border: 1px solid var(--line); border-radius: 12px; padding: 8px 10px; background: var(--card); }
+#aiPreview strong, #aiPreview span { display: block; }
+#aiPreview span { color: var(--muted); font-size: 13px; margin-top: 4px; }
+#aiApplyRow[hidden] { display: none; }
 .ai-launch { min-width: 44px; font-size: 18px; line-height: 1; }
 .sheet {
   position: fixed; inset: 0; background: var(--overlay);
@@ -152,7 +159,10 @@ main {
   max-width: 100%;
 }
 aside, .work { background: var(--panel); padding: 18px 16px; min-width: 0; max-width: 100%; }
-.work { background: transparent; }
+.work { background: var(--navy); }
+html[data-theme="dark"] .work,
+html:not([data-theme="light"]) .work { background: #0C1E3C; }
+main { background: var(--navy); }
 html[data-theme="light"] aside,
 html[data-theme="light"] .work {
   background: var(--cream);
