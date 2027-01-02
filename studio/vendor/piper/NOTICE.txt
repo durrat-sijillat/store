@@ -1,0 +1,8 @@
+Piper phonemizer WASM (createPiperPhonemize), diffusionstudio/piper-wasm build.
+Bundles espeak-ng data for Arabic phonemes.
+
+espeak-ng is GPL-3.0. Source: https://github.com/espeak-ng/espeak-ng
+piper-phonemize: https://github.com/rhasspy/piper-phonemize
+WASM build notes: https://github.com/diffusionstudio/piper-wasm
+
+This studio loads the phonemizer only when a voiceover is generated.

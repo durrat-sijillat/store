@@ -117,10 +117,17 @@ function hash(n) {
 
 function cameraTransform(kind, p, w, h) {
   const e = ease(p);
-  if (kind === 'pull-out') return { z: 1.16 - 0.14 * e, x: 0, y: 10 * e, r: 0 };
-  if (kind === 'pan') return { z: 1.1, x: (e - 0.5) * w * 0.07, y: Math.sin(e * Math.PI) * 8, r: 0 };
-  if (kind === 'orbit') return { z: 1.08 + 0.05 * Math.sin(e * Math.PI), x: Math.sin(e * Math.PI) * w * 0.04, y: Math.cos(e * Math.PI * 0.8) * 14, r: (e - 0.5) * 0.035 };
-  return { z: 1.0 + 0.14 * e, x: 0, y: -12 * e, r: 0 };
+  if (kind === 'pull-out') return { z: 1.3 - 0.24 * e, x: 6 * e, y: 26 * e, r: -0.012 * e };
+  if (kind === 'pan') return { z: 1.18, x: (e - 0.5) * w * 0.15, y: Math.sin(e * Math.PI) * 22, r: (e - 0.5) * 0.018 };
+  if (kind === 'orbit') {
+    return {
+      z: 1.12 + 0.12 * Math.sin(e * Math.PI),
+      x: Math.sin(e * Math.PI) * w * 0.09,
+      y: Math.cos(e * Math.PI * 0.8) * 32,
+      r: (e - 0.5) * 0.055,
+    };
+  }
+  return { z: 1.0 + 0.24 * e, x: -8 * e, y: -30 * e, r: 0.01 * e };
 }
 
 function drawCover(ctx, media, x, y, w, h, zoom, ox, oy) {
@@ -159,13 +166,13 @@ function arabesque(ctx, w, h, color, alpha, t) {
   ctx.restore();
 }
 
-function particles(ctx, w, h, t, gold, depth) {
+function particles(ctx, w, h, t, gold, depth, ox = 0, oy = 0) {
   ctx.save();
-  const n = depth === 'far' ? 22 : 14;
+  const n = depth === 'far' ? 26 : 16;
   for (let i = 0; i < n; i++) {
-    const px = hash(i + 3 + depth.length) * w;
-    const py = (hash(i + 11) * h + t * (depth === 'far' ? 10 : 22)) % (h + 60) - 30;
-    const r = (depth === 'far' ? 3 : 7) + hash(i + 5) * (depth === 'far' ? 6 : 16);
+    const px = hash(i + 3 + depth.length) * w + ox;
+    const py = ((hash(i + 11) * h + t * (depth === 'far' ? 10 : 26)) % (h + 60) - 30) + oy;
+    const r = (depth === 'far' ? 3 : 8) + hash(i + 5) * (depth === 'far' ? 7 : 18);
     const g = ctx.createRadialGradient(px, py, 0, px, py, r);
     g.addColorStop(0, gold + (depth === 'far' ? '66' : '99'));
     g.addColorStop(1, gold + '00');
@@ -258,6 +265,46 @@ function drawGoldText(ctx, text, x, y, size, shimmer) {
   ctx.restore();
 }
 
+const glyphScratch = document.createElement('canvas');
+
+/** Highlight only the filled glyph pixels. Never paints a bar on the background. */
+function drawGlyphShimmer(ctx, paintMask, x, y, width, height, shimmer) {
+  const canvas = ctx.canvas;
+  if (glyphScratch.width !== canvas.width || glyphScratch.height !== canvas.height) {
+    glyphScratch.width = canvas.width;
+    glyphScratch.height = canvas.height;
+  }
+  const g = glyphScratch.getContext('2d');
+  g.setTransform(1, 0, 0, 1, 0, 0);
+  g.clearRect(0, 0, glyphScratch.width, glyphScratch.height);
+  g.save();
+  paintMask(g);
+  g.restore();
+  g.globalCompositeOperation = 'source-in';
+  const phase = Number.isFinite(shimmer) ? shimmer : 0;
+  const sweep = ((phase * 0.28) % 1.15) - 0.08;
+  const gx = x - width / 2 + sweep * width;
+  const band = g.createLinearGradient(gx - 26, y, gx + 26, y);
+  band.addColorStop(0, 'rgba(255, 244, 214, 0)');
+  band.addColorStop(0.5, 'rgba(255, 248, 230, 0.42)');
+  band.addColorStop(1, 'rgba(255, 244, 214, 0)');
+  g.fillStyle = band;
+  g.fillRect(x - width / 2 - 8, y - height / 2, width + 16, height);
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  ctx.drawImage(glyphScratch, 0, 0);
+  ctx.restore();
+}
+
+function paintHeadlineMask(ctx, lines, x, top, lineH, size) {
+  ctx.font = `700 ${size}px Amiri, "Noto Naskh Arabic", serif`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.direction = 'rtl';
+  ctx.fillStyle = '#fff';
+  lines.forEach((ln, i) => ctx.fillText(ln, x, top + i * lineH));
+}
+
 /** Reveal whole Arabic words from the right. Never clips a shaped letter. */
 function drawWordReveal(ctx, text, x, y, width, size, progress, shimmer) {
   const words = String(text || '').split(/\s+/).filter(Boolean);
@@ -270,17 +317,17 @@ function drawWordReveal(ctx, text, x, y, width, size, progress, shimmer) {
   const lineH = size * 1.18;
   const top = y - ((lines.length - 1) * lineH) / 2;
   lines.forEach((ln, i) => drawGoldText(ctx, ln, x, top + i * lineH, size, shimmer));
-  // Gold sweep over already complete words.
-  ctx.globalCompositeOperation = 'lighter';
-  const sweep = ((shimmer * 0.15) % 1);
-  const gx = x - width / 2 + sweep * width;
-  const band = ctx.createLinearGradient(gx - 40, 0, gx + 40, 0);
-  band.addColorStop(0, 'rgba(255,236,180,0)');
-  band.addColorStop(0.5, 'rgba(255,236,180,0.28)');
-  band.addColorStop(1, 'rgba(255,236,180,0)');
-  ctx.fillStyle = band;
-  ctx.fillRect(x - width / 2, y - size, width, size * 2.2);
   ctx.restore();
+  const maskH = Math.max(size * 1.35, lines.length * lineH + size * 0.35);
+  drawGlyphShimmer(
+    ctx,
+    (g) => paintHeadlineMask(g, lines, x, top, lineH, size),
+    x,
+    y,
+    width,
+    maskH,
+    shimmer
+  );
 }
 
 function drawCaption(ctx, text, w, h, grade, alpha) {
@@ -398,6 +445,33 @@ function glassCard(ctx, x, y, w, h) {
   ctx.restore();
 }
 
+function withCardTilt(ctx, cx, cy, elapsed, tilt, draw) {
+  const yaw = Math.sin(elapsed * 0.62) * tilt;
+  const pitch = Math.cos(elapsed * 0.47) * tilt * 0.45;
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.transform(1, pitch, yaw, 1 - Math.abs(yaw) * 0.12, 0, 0);
+  ctx.translate(-cx, -cy);
+  draw();
+  ctx.restore();
+}
+
+function cardLightSweep(ctx, x, y, w, h, t) {
+  ctx.save();
+  ctx.beginPath();
+  ctx.roundRect(x, y, w, h, 32);
+  ctx.clip();
+  const p = ((t * 0.38) % 1.35) - 0.18;
+  const gx = x + p * w;
+  const g = ctx.createLinearGradient(gx - 50, y, gx + 90, y + h);
+  g.addColorStop(0, 'rgba(255,236,190,0)');
+  g.addColorStop(0.48, 'rgba(255,244,214,0.2)');
+  g.addColorStop(1, 'rgba(255,236,190,0)');
+  ctx.fillStyle = g;
+  ctx.fillRect(x, y, w, h);
+  ctx.restore();
+}
+
 function drawCounter(ctx, scene, w, h, grade, elapsed) {
   const target = Number(scene.counterTo ?? 3);
   const p = ease(clamp(elapsed / Math.max(0.8, scene.duration * 0.55), 0, 1));
@@ -469,18 +543,19 @@ function drawSceneContent(ctx, project, scene, elapsed, grade, w, h) {
   const mediaReady = media && ((media.naturalWidth && media.complete) || media.videoWidth);
 
   ctx.save();
-  ctx.translate(w / 2 + cam.x * 0.25, h / 2 + cam.y * 0.25);
-  ctx.scale(1.02, 1.02);
+  ctx.translate(w / 2 + cam.x * 0.16, h / 2 + cam.y * 0.16);
+  ctx.rotate(cam.r * 0.25);
+  ctx.scale(1.05 + (cam.z - 1) * 0.18, 1.05 + (cam.z - 1) * 0.18);
   ctx.translate(-w / 2, -h / 2);
   if (mediaReady && layout === 'image') {
-    drawCover(ctx, media, 0, 0, w, h, 1.12 + p * 0.06, cam.x * 0.5, cam.y * 0.5);
+    drawCover(ctx, media, 0, 0, w, h, 1.16 + p * 0.1, cam.x * 0.35, cam.y * 0.35);
     ctx.fillStyle = 'rgba(8,14,28,0.62)';
     ctx.fillRect(0, 0, w, h);
   }
-  arabesque(ctx, w, h, grade.gold, mediaReady ? 0.08 : 0.14, elapsed);
+  arabesque(ctx, w, h, grade.gold, mediaReady ? 0.08 : 0.15, elapsed);
   ctx.restore();
 
-  particles(ctx, w, h, elapsed, grade.gold, 'far');
+  particles(ctx, w, h, elapsed, grade.gold, 'far', cam.x * 0.32, cam.y * 0.32);
 
   ctx.save();
   ctx.translate(w / 2 + cam.x, h / 2 + cam.y);
@@ -491,46 +566,75 @@ function drawSceneContent(ctx, project, scene, elapsed, grade, w, h) {
   if (layout === 'endcard' || scene.visual === 'endcard') {
     drawEndCard(ctx, w, h, grade, elapsed, project);
   } else if (layout === 'counter') {
-    glassCard(ctx, w * 0.16, h * 0.34, w * 0.68, h * 0.32);
-    drawCounter(ctx, scene, w, h, grade, elapsed);
+    const cx = w * 0.16;
+    const cy = h * 0.34;
+    const cw = w * 0.68;
+    const ch = h * 0.32;
+    withCardTilt(ctx, w / 2, cy + ch / 2, elapsed, 0.045, () => {
+      glassCard(ctx, cx, cy, cw, ch);
+      drawCounter(ctx, scene, w, h, grade, elapsed);
+      cardLightSweep(ctx, cx, cy, cw, ch, elapsed);
+    });
   } else if (layout === 'product' && mediaReady) {
     const cw = w * 0.72;
     const ch = h * 0.38;
-    glassCard(ctx, (w - cw) / 2, h * 0.32, cw, ch);
-    ctx.save();
-    ctx.beginPath();
-    ctx.roundRect((w - cw) / 2 + 16, h * 0.32 + 16, cw - 32, ch - 32, 22);
-    ctx.clip();
-    drawCover(ctx, media, (w - cw) / 2 + 16, h * 0.32 + 16, cw - 32, ch - 32, 1.04, 0, 0);
-    ctx.restore();
-  } else if (layout === 'phone') {
-    const logo = mediaReady ? media : ((project.logo && getImage(project.logo)) || logoImage);
-    glassCard(ctx, w * 0.28, h * 0.30, w * 0.44, h * 0.40);
-    if (logo && (logo.naturalWidth || logo.videoWidth)) {
+    const x = (w - cw) / 2;
+    const y = h * 0.32;
+    withCardTilt(ctx, w / 2, y + ch / 2, elapsed, 0.07, () => {
+      glassCard(ctx, x, y, cw, ch);
       ctx.save();
       ctx.beginPath();
-      ctx.roundRect(w * 0.31, h * 0.33, w * 0.38, h * 0.34, 24);
+      ctx.roundRect(x + 16, y + 16, cw - 32, ch - 32, 22);
       ctx.clip();
-      drawCover(ctx, logo, w * 0.31, h * 0.33, w * 0.38, h * 0.34, 1.02, 0, 0);
+      drawCover(ctx, media, x + 16, y + 16, cw - 32, ch - 32, 1.06, cam.x * 0.08, cam.y * 0.08);
       ctx.restore();
-    }
+      cardLightSweep(ctx, x, y, cw, ch, elapsed);
+    });
+  } else if (layout === 'phone') {
+    const logo = mediaReady ? media : ((project.logo && getImage(project.logo)) || logoImage);
+    const x = w * 0.28;
+    const y = h * 0.30;
+    const cw = w * 0.44;
+    const ch = h * 0.40;
+    withCardTilt(ctx, w / 2, y + ch / 2, elapsed, 0.06, () => {
+      glassCard(ctx, x, y, cw, ch);
+      if (logo && (logo.naturalWidth || logo.videoWidth)) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.roundRect(w * 0.31, h * 0.33, w * 0.38, h * 0.34, 24);
+        ctx.clip();
+        drawCover(ctx, logo, w * 0.31, h * 0.33, w * 0.38, h * 0.34, 1.04, 0, 0);
+        ctx.restore();
+      }
+      cardLightSweep(ctx, x, y, cw, ch, elapsed);
+    });
   } else {
     const motif = scene.motif || 'documents';
-    glassCard(ctx, w * 0.18, h * 0.34, w * 0.64, h * 0.30);
-    ctx.save();
-    ctx.translate(w / 2, h * 0.49);
-    strokeIcon(ctx, motif, Math.min(w, h) * 0.28, grade.gold, elapsed);
-    ctx.restore();
+    const x = w * 0.18;
+    const y = h * 0.34;
+    const cw = w * 0.64;
+    const ch = h * 0.30;
+    withCardTilt(ctx, w / 2, y + ch / 2, elapsed, 0.05, () => {
+      glassCard(ctx, x, y, cw, ch);
+      ctx.save();
+      ctx.translate(w / 2, h * 0.49);
+      strokeIcon(ctx, motif, Math.min(w, h) * 0.28, grade.gold, elapsed);
+      ctx.restore();
+      cardLightSweep(ctx, x, y, cw, ch, elapsed);
+    });
   }
   ctx.restore();
 
-  particles(ctx, w, h, elapsed + 2, grade.gold, 'near');
+  particles(ctx, w, h, elapsed + 2, grade.gold, 'near', cam.x * 1.28, cam.y * 1.22);
   lightLeak(ctx, w, h, elapsed, 1);
 
   if (layout !== 'endcard' && scene.visual !== 'endcard') {
     const titleSize = Math.round((vertical ? h : w) * (vertical ? 0.088 : 0.07));
     const reveal = clamp(elapsed / 1.35, 0, 1);
-    drawWordReveal(ctx, scene.title, w / 2, vertical ? h * 0.18 : h * 0.16, w * 0.86, titleSize, reveal, elapsed * 2.4);
+    ctx.save();
+    ctx.translate(cam.x * 0.08, cam.y * 0.06);
+    drawWordReveal(ctx, scene.title, w / 2, vertical ? h * 0.18 : h * 0.16, w * 0.86, titleSize, reveal, elapsed * 3.1);
+    ctx.restore();
     drawCaption(ctx, scene.text, w, h, grade, clamp((elapsed - 0.25) / 0.45, 0, 1));
   }
 

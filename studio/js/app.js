@@ -4,6 +4,7 @@ import { listProjects, loadProject, saveProject, deleteProject, getActiveId, set
 import { isAiSceneGenerationEnabled } from './ai-provider.js';
 import { speakArabic, stopSpeak, SceneRecorder, blobToDataUrl, speechAvailable } from './voice.js';
 import { mixProjectAudio, MOOD_OPTIONS } from './audio.js';
+import { synthesizeArabic, ensureProjectVoice, TTS_VOICE } from './tts.js';
 import { drawFrame, loadFonts, loadLogo, loadImage, totalDuration, sceneAt, SIZES, GRADES } from './engine.js';
 import { exportProjectMp4, detectExportCaps } from './export.js';
 
@@ -266,11 +267,36 @@ function renderEditor() {
   speakBtn.type = 'button';
   speakBtn.className = 'subtle';
   speakBtn.textContent = 'استمع للنص';
-  speakBtn.onclick = () => {
+  speakBtn.onclick = async () => {
     try {
-      speakArabic(s.voiceText || s.text, state.project.dialect);
-      notify('القراءة الآلية للمعاينة فقط. لتضمين الصوت في الملف سجّل صوتك أو ارفع تسجيلًا.');
-    } catch (e) { notify(e.message); }
+      notify('جارٍ توليد الصوت العربي…');
+      const { blob } = await synthesizeArabic(s.voiceText || s.text);
+      const url = URL.createObjectURL(blob);
+      const audio = new Audio(url);
+      audio.onended = () => URL.revokeObjectURL(url);
+      await audio.play();
+      notify('هذه قراءة Piper داخل المتصفح، وتُدمج في التصدير إن لم يوجد تسجيل.');
+    } catch (e) {
+      try {
+        speakArabic(s.voiceText || s.text, state.project.dialect);
+        notify('تعذّر صوت Piper؛ استُخدمت قراءة المتصفح للمعاينة فقط.');
+      } catch (err) { notify(e.message || err.message); }
+    }
+  };
+  const ttsBtn = document.createElement('button');
+  ttsBtn.type = 'button';
+  ttsBtn.className = 'subtle';
+  ttsBtn.textContent = 'توليد الصوت';
+  ttsBtn.onclick = async () => {
+    try {
+      notify('جارٍ توليد تعليق هذا المشهد…');
+      const { blob } = await synthesizeArabic(s.voiceText || s.text);
+      s.voiceAudio = await blobToDataUrl(blob);
+      s.voiceMime = 'audio/wav';
+      scheduleSave();
+      renderEditor();
+      notify('حُفظ التعليق المولَّد وسيُدمج في التصدير.');
+    } catch (e) { notify(e.message || 'تعذّر توليد الصوت.'); }
   };
   const recBtn = document.createElement('button');
   recBtn.type = 'button';
@@ -304,7 +330,7 @@ function renderEditor() {
     notify('رُفع تسجيل المشهد.');
     renderEditor();
   };
-  row.append(speakBtn, recBtn);
+  row.append(speakBtn, ttsBtn, recBtn);
   voice.append(vl, row, up);
   if (s.voiceAudio) {
     const ok = document.createElement('p');
@@ -319,7 +345,7 @@ function renderEditor() {
   } else {
     const miss = document.createElement('p');
     miss.className = 'hint';
-    miss.textContent = 'بدون تسجيل، يبقى التصدير بالموسيقى فقط. صوت المتصفح لا يُلتقط داخل الملف.';
+    miss.textContent = 'بدون تسجيل، يولّد التصدير تعليقًا عربيًا مشكّلًا بصوت Piper. يمكنك التسجيل أو رفع ملف بدلًا منه.';
     voice.append(miss);
   }
   el.append(voice);
@@ -425,7 +451,9 @@ async function playPreview() {
   state.startAt = performance.now() - state.position * 1000;
   $('play').textContent = 'Ⅱ';
   try {
-    const buf = await mixProjectAudio(state.project);
+    notify('جارٍ تجهيز الصوت للمعاينة…');
+    const voiced = await ensureProjectVoice(state.project);
+    const buf = await mixProjectAudio(voiced.project);
     const ctx = new AudioContext();
     const src = ctx.createBufferSource();
     src.buffer = buf;
@@ -687,7 +715,8 @@ async function boot() {
   $('exportHint').textContent = caps.webcodecsVideo
     ? (caps.webcodecsAac ? 'التصدير: MP4 سلس ٣٠ إطارًا (H.264 + AAC).' : 'التصدير: H.264 ثم دمج AAC عبر الأداة الاحتياطية داخل المتصفح.')
     : 'WebCodecs غير متاح؛ سيُستخدم المسار الاحتياطي.';
-  if (!speechAvailable()) notify('المتصفح لا يدعم القراءة الآلية؛ استخدم التسجيل أو رفع ملف.');
+  notify(`التعليق الافتراضي: ${TTS_VOICE.attribution}. التسجيل والرفع يبقيان متاحين.`);
+  if (!speechAvailable()) notify('قراءة المتصفح غير متاحة؛ سيُستخدم صوت Piper أو التسجيل.');
   if (isAiSceneGenerationEnabled()) $('aiSlot').hidden = false;
 
   const params = new URLSearchParams(location.search);
@@ -703,6 +732,8 @@ window.DurraStudio = {
   getState: () => state,
   exportNow: runExport,
   drawAt: (t) => drawFrame(canvas, state.project, t),
+  synthesize: (text) => synthesizeArabic(text),
+  ensureVoice: () => ensureProjectVoice(state.project),
 };
 
 boot();
